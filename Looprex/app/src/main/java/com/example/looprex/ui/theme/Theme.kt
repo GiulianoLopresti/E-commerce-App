@@ -9,45 +9,86 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    // Colores principales
+    primary = Primary,
+    onPrimary = White,
+    primaryContainer = Steel,
+    onPrimaryContainer = White,
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    // Colores secundarios
+    secondary = Accent,
+    onSecondary = White,
+    secondaryContainer = AccentDark,
+    onSecondaryContainer = White,
+
+    // Colores terciarios
+    tertiary = Teal,
+    onTertiary = White,
+    tertiaryContainer = Cyan,
+    onTertiaryContainer = Navy,
+
+    // Fondos
+    background = BackgroundLight,
+    onBackground = TextPrimary,
+    surface = Surface,
+    onSurface = TextPrimary,
+    surfaceVariant = OffWhite,
+    onSurfaceVariant = TextSecondary,
+
+    // Estados
+    error = Accent,
+    onError = White,
+    errorContainer = AccentDark,
+    onErrorContainer = White,
+
+    // Bordes y divisores
+    outline = Muted,
+    outlineVariant = Divider,
+
+    // Contenedores
+    surfaceTint = Primary,
+    inverseSurface = Navy,
+    inverseOnSurface = White,
+    inversePrimary = Teal,
+
+    // Scrim para overlays
+    scrim = Color(0x80000000)
 )
 
+// ============================================
+// TEMA PRINCIPAL
+// ============================================
+
 @Composable
-fun LooprexTheme(
+fun EcommerceTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    // Deja en false si solo quieres modo claro por ahora
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
+        // Por ahora solo usamos modo claro
+        // Cambia a 'darkTheme' si quieres soporte dark mode
+        darkTheme -> LightColorScheme // Cambiar a DarkColorScheme cuando esté listo
         else -> LightColorScheme
+    }
+
+    // Configurar barra de estado
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            window.statusBarColor = colorScheme.primary.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+        }
     }
 
     MaterialTheme(
@@ -55,4 +96,17 @@ fun LooprexTheme(
         typography = Typography,
         content = content
     )
+}
+
+// ============================================
+// PREVIEW HELPER (PARA TESTING EN COMPOSE)
+// ============================================
+
+@Composable
+fun EcommerceThemePreview(
+    content: @Composable () -> Unit
+) {
+    EcommerceTheme {
+        content()
+    }
 }
