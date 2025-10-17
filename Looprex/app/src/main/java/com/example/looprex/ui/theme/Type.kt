@@ -90,7 +90,6 @@ val Typography = Typography(
         letterSpacing = 0.1.sp
     ),
 
-    // Texto del cuerpo (descripciones, párrafos)
     bodyLarge = TextStyle(
         fontFamily = UbuntuFontFamily,
         fontWeight = FontWeight.Normal,
@@ -116,72 +115,23 @@ val Typography = Typography(
     // Labels (botones, tabs, chips)
     labelLarge = TextStyle(
         fontFamily = UbuntuFontFamily,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp
     ),
     labelMedium = TextStyle(
         fontFamily = UbuntuFontFamily,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp
     ),
     labelSmall = TextStyle(
         fontFamily = UbuntuFontFamily,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Bold,
         fontSize = 11.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp
     )
-)
-
-// ============================================
-// ESTILOS PERSONALIZADOS (ESPECÍFICOS DEL E-COMMERCE)
-// ============================================
-
-// Precio grande (destacado)
-val PriceStyle = TextStyle(
-    fontFamily = UbuntuFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 24.sp,
-    lineHeight = 32.sp,
-    letterSpacing = 0.sp
-)
-
-// Precio pequeño (listado)
-val PriceSmallStyle = TextStyle(
-    fontFamily = UbuntuFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 18.sp,
-    lineHeight = 24.sp,
-    letterSpacing = 0.sp
-)
-
-// Precio tachado (descuento)
-val PriceStrikeStyle = TextStyle(
-    fontFamily = UbuntuFontFamily,
-    fontWeight = FontWeight.Normal,
-    fontSize = 14.sp,
-    lineHeight = 20.sp,
-    letterSpacing = 0.sp
-)
-
-// Badge (nuevo, oferta, etc.)
-val BadgeStyle = TextStyle(
-    fontFamily = UbuntuFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-    letterSpacing = 0.5.sp
-)
-
-// Botón principal
-val ButtonTextStyle = TextStyle(
-    fontFamily = UbuntuFontFamily,
-    fontWeight = FontWeight.Medium,
-    fontSize = 16.sp,
-    lineHeight = 24.sp,
-    letterSpacing = 0.1.sp
 )
