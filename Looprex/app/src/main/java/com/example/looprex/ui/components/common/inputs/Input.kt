@@ -17,6 +17,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -73,7 +74,7 @@ fun AppFilledTextField(
         onValueChange = onValueChange,
         label = { Text(label) },
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
+        shape = RectangleShape,
         singleLine = true,
         isError = isError,
         visualTransformation = visualTransformation,
@@ -85,15 +86,13 @@ fun AppFilledTextField(
             focusedIndicatorColor = MaterialTheme.colorScheme.primary,
             errorIndicatorColor = MaterialTheme.colorScheme.error,
             focusedLabelColor = MaterialTheme.colorScheme.primary,
-            unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unfocusedLabelColor = MaterialTheme.colorScheme.onSecondary,
         ),
         trailingIcon = trailingIcon // Dibuja el ícono que se le pase
     )
 }
 
 
-// --- PREVIEW VISUAL (SIN LÓGICA) ---
-// Este preview solo muestra cómo se ven los componentes, no son interactivos.
 @Preview(name = "Text Inputs Design Preview", showBackground = true, backgroundColor = 0xFF1A202C)
 @Composable
 private fun AllTextFieldsPreview() {

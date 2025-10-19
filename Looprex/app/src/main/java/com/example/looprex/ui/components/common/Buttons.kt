@@ -99,19 +99,22 @@ fun MainButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier
-            .width(300.dp)
-            .height(48.dp)
-            .border(
+        modifier = modifier.width(300.dp).height(48.dp).then(
+            Modifier.border(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.primary,
+                color = if (enabled) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSecondary
+                },
                 shape = RoundedCornerShape(100)
-            ),
+            )
+        ),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.primary,
-            disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            disabledContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            disabledContentColor = MaterialTheme.colorScheme.onSecondary
         )
     ) {
         Text(
@@ -164,7 +167,7 @@ fun TextButtonRe(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.secondary
         )
     }

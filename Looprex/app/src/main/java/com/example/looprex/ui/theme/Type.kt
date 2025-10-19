@@ -47,7 +47,7 @@ val Typography = Typography(
     // Títulos de secciones
     headlineLarge = TextStyle(
         fontFamily = UbuntuFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 32.sp,
         lineHeight = 40.sp,
         letterSpacing = 0.sp

@@ -23,7 +23,7 @@ fun EmailField(
     modifier: Modifier = Modifier,
     isError: Boolean = false
 ) {
-    AppOutlinedTextField(
+    AppFilledTextField(
         value = value,
         onValueChange = onValueChange,
         label = "Correo Electrónico",
@@ -46,7 +46,7 @@ fun PasswordField(
     val visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation()
     val trailingIconVector = if (isPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility
 
-    AppOutlinedTextField(
+    AppFilledTextField(
         value = value,
         onValueChange = onValueChange,
         label = "Contraseña",

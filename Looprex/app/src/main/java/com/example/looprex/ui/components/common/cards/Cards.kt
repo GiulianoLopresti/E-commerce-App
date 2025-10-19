@@ -2,7 +2,6 @@ package com.example.looprex.ui.components.common.cards
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -10,18 +9,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.looprex.R
-import com.example.looprex.data.model.Product
-import com.example.looprex.data.model.Order
-import com.example.looprex.data.model.OrderStatus
 import com.example.looprex.ui.theme.LooprexTheme
 
 //se dejan estas imagenes por defecto para mostrar como se veria pero no es la distribucion real de los productos
