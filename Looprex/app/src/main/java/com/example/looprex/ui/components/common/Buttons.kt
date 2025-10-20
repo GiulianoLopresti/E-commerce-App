@@ -1,5 +1,6 @@
 package com.example.looprex.ui.components.common
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -107,13 +108,16 @@ fun MainButton(
             .fillMaxWidth()
             .height(50.dp),
         shape = RoundedCornerShape(16.dp),
-        contentPadding = PaddingValues(0.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.primary
+        ),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.primary,
 
-            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-            disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
+            disabledContainerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.5f),
+            disabledContentColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
         )
     ) {
         if (isLoading) {

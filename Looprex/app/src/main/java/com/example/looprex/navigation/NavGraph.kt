@@ -39,11 +39,22 @@ fun AppNavGraph(
                 }
             )
         }
-
-
-
+        composable(Routes.Register.path) {
+            RegisterScreen(
+                vm = authViewModel,
+                onRegisterSuccess = {
+                    navController.navigate(Routes.Login.path) {
+                        popUpTo(Routes.Register.path) {
+                            inclusive = true
+                        }
+                    }
+                },
+                onGoLogin = {
+                    navController.navigate(Routes.Login.path)
+                }
+            )
+        }
         //otros
-
     }
 }
 

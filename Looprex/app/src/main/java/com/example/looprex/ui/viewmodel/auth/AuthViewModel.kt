@@ -114,7 +114,7 @@ class AuthViewModel(
     fun onLastNameChange(value: String) {
         val filtered = value.filter { it.isLetter() || it.isWhitespace() }
         _register.update {
-            it.copy(name = filtered, nameError = validateLastName(filtered))
+            it.copy(lastName = filtered, lastNameError = validateLastName(filtered))
         }
         recomputeRegisterCanSubmit()
     }

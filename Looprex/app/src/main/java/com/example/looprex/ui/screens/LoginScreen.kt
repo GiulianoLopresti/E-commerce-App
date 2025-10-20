@@ -3,7 +3,6 @@ package com.example.looprex.ui.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -115,7 +114,8 @@ private fun LoginContent(
             EmailField(
                 value = email,
                 onValueChange = onEmailChange,
-                isError = emailError != null
+                isError = emailError != null,
+                errorText = emailError
             )
 
             Spacer(modifier = Modifier.height(40.dp))
@@ -124,8 +124,19 @@ private fun LoginContent(
             PasswordField(
                 value = pass,
                 onValueChange = onPassChange,
-                isError = passError != null
+                isError = passError != null,
+                errorText = passError
             )
+
+            // Mensaje de error global (credenciales incorrectas)
+            if (errorMsg != null) {
+                Text(
+                    text = errorMsg,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
 
             Spacer(modifier = Modifier.height(100.dp))
 

@@ -21,15 +21,17 @@ fun EmailField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    isError: Boolean = false
+    isError: Boolean = false,
+    errorText: String? = null
 ) {
-    AppFilledTextField(
+    AppOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = "Correo Electrónico",
         modifier = modifier,
         isError = isError,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+        errorText = errorText,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
     )
 }
 
@@ -38,26 +40,26 @@ fun PasswordField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    isError: Boolean = false
+    label: String = "Contraseña",
+    isError: Boolean = false,
+    errorText: String? = null
 ) {
+    var showPassword by remember { mutableStateOf(false) }
 
-    var isPasswordVisible by remember { mutableStateOf(false) }
-
-    val visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation()
-    val trailingIconVector = if (isPasswordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility
-
-    AppFilledTextField(
+    AppOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = "Contraseña",
+        label = label,
         modifier = modifier,
         isError = isError,
-        visualTransformation = visualTransformation,
+        errorText = errorText,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
         trailingIcon = {
-            IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+            IconButton(onClick = { showPassword = !showPassword }) {
                 Icon(
-                    imageVector = trailingIconVector,
-                    contentDescription = "Mostrar/Ocultar contraseña"
+                    imageVector = if (showPassword) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                    contentDescription = if (showPassword) "Ocultar contraseña" else "Mostrar contraseña"
                 )
             }
         }
