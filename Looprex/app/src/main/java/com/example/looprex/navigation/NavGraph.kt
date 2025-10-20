@@ -6,10 +6,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.looprex.ui.screens.*
+import com.example.looprex.ui.viewmodel.auth.AuthViewModel
 
 @Composable
 fun AppNavGraph(
-    navController: NavHostController
+    navController: NavHostController,
+    authViewModel: AuthViewModel
 ) {
     NavHost(
         navController = navController,
@@ -24,6 +26,7 @@ fun AppNavGraph(
         //auth
         composable(Routes.Login.path) {
             LoginScreen(
+                vm = authViewModel,
                 onLoginSuccess = {
                     navController.navigate(Routes.Home.path) {
                         popUpTo(Routes.Login.path) {

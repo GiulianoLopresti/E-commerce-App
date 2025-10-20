@@ -7,7 +7,6 @@ class UserRepository(
     private val userDao: UserDao
 ) {
 
-    // Login
     suspend fun login(email: String, password: String): Result<UserEntity> {
         val user = userDao.getByEmail(email)
         return if (user != null && user.password == password) {
@@ -17,13 +16,15 @@ class UserRepository(
         }
     }
 
-    // Registro
     suspend fun register(
+        rut: String,
         name: String,
         lastName: String,
         email: String,
         phone: String,
-        password: String
+        password: String,
+        roleId: Int = 2,
+        statusId: Long = 1
     ): Result<Long> {
         val exists = userDao.getByEmail(email) != null
         if (exists) {
@@ -32,16 +33,33 @@ class UserRepository(
 
         val id = userDao.insert(
             UserEntity(
-                rut = "",
+                rut = rut,
                 name = name,
                 lastName = lastName,
                 email = email,
                 phone = phone,
                 password = password,
-                idRole = 2,
-                idState = 1
+                roleId = roleId,
+                statusId = statusId
             )
         )
         return Result.success(id)
+    }
+
+    suspend fun getUserById(id: Long): UserEntity? {
+        return userDao.getById(id)
+    }
+
+    suspend fun updateUser(user: UserEntity): Result<Unit> {
+        return try {
+            userDao.update(user)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun getAllUsers(): List<UserEntity> {
+        return userDao.getAll()
     }
 }

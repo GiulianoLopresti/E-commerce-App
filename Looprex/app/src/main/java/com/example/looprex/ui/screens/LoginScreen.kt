@@ -3,6 +3,7 @@ package com.example.looprex.ui.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -12,25 +13,61 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.looprex.R
 import com.example.looprex.ui.components.common.MainButton
 import com.example.looprex.ui.components.common.TextButtonRe
 import com.example.looprex.ui.components.common.inputs.EmailField
 import com.example.looprex.ui.components.common.inputs.PasswordField
 import com.example.looprex.ui.theme.LooprexTheme
+import com.example.looprex.ui.viewmodel.auth.AuthViewModel
 
 
 @Composable
 fun LoginScreen(
+    vm: AuthViewModel,
     onLoginSuccess: () -> Unit,
     onGoRegister: () -> Unit
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var emailError by remember { mutableStateOf(false) }
-    var passwordError by remember { mutableStateOf(false) }
 
-    val isFormValid = email.isNotBlank() && password.isNotBlank()
+    val state by vm.login.collectAsStateWithLifecycle()
+
+    if (state.success) {                                     // Si login fue exitoso…
+        vm.clearLoginResult()                                // Limpia banderas
+        onLoginSuccess()                                     // Navega a Home
+    }
+
+    LoginContent(
+        email = state.email,                                 // Valor de email
+        pass = state.pass,                                   // Valor de password
+        emailError = state.emailError,                       // Error de email
+        passError = state.passError,                         // (Opcional) error de pass en login
+        canSubmit = state.canSubmit,                         // Habilitar botón
+        isSubmitting = state.isSubmitting,                   // Loading
+        errorMsg = state.errorMsg,                           // Error global
+        onEmailChange = vm::onLoginEmailChange,              // Handler email
+        onPassChange = vm::onLoginPassChange,                // Handler pass
+        onSubmit = vm::submitLogin,                          // Acción enviar
+        onGoRegister = onGoRegister
+    )
+}
+
+@Composable
+private fun LoginContent(
+
+    email: String,                                           // Campo email
+    pass: String,                                            // Campo contraseña
+    emailError: String?,                                     // Error de email
+    passError: String?,                                      // Error de password (opcional)
+    canSubmit: Boolean,                                      // Habilitar botón
+    isSubmitting: Boolean,                                   // Flag loading
+    errorMsg: String?,                                       // Error global (credenciales)
+    onEmailChange: (String) -> Unit,                         // Handler cambio email
+    onPassChange: (String) -> Unit,                          // Handler cambio password
+    onSubmit: () -> Unit,                                    // Acción enviar
+    onGoRegister: () -> Unit
+
+) {
 
     Box(
         modifier = Modifier
@@ -77,23 +114,17 @@ fun LoginScreen(
             // Campo Email
             EmailField(
                 value = email,
-                onValueChange = {
-                    email = it
-                    emailError = false
-                },
-                isError = emailError
+                onValueChange = onEmailChange,
+                isError = emailError != null
             )
 
             Spacer(modifier = Modifier.height(40.dp))
 
             // Campo Contraseña
             PasswordField(
-                value = password,
-                onValueChange = {
-                    password = it
-                    passwordError = false
-                },
-                isError = passwordError
+                value = pass,
+                onValueChange = onPassChange,
+                isError = passError != null
             )
 
             Spacer(modifier = Modifier.height(100.dp))
@@ -102,15 +133,9 @@ fun LoginScreen(
             MainButton(
                 modifier = Modifier,
                 text = "Iniciar Sesión",
-                onClick = {
-                    if (isFormValid) {
-                        onLoginSuccess()
-                    } else {
-                        if (email.isBlank()) emailError = true
-                        if (password.isBlank()) passwordError = true
-                    }
-                },
-                enabled = isFormValid
+                onClick = onSubmit,
+                enabled = canSubmit,
+                isLoading = isSubmitting
             )
 
             Spacer(modifier = Modifier.weight(1f))
@@ -131,6 +156,13 @@ fun LoginScreen(
                     onClick = onGoRegister
                 )
             }
+            if (errorMsg != null) {
+                Text(
+                    text = errorMsg,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
         }
     }
 }
@@ -139,8 +171,17 @@ fun LoginScreen(
 @Composable
 fun LoginScreenPreview() {
     LooprexTheme{
-        LoginScreen(
-            onLoginSuccess = {},
+        LoginContent(
+            email = "test@example.com",
+            pass = "password",
+            emailError = null,
+            passError = null,
+            canSubmit = true,
+            isSubmitting = false,
+            errorMsg = null,
+            onEmailChange = {},
+            onPassChange = {},
+            onSubmit = {},
             onGoRegister = {}
         )
     }

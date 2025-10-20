@@ -17,12 +17,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.looprex.R
 import com.example.looprex.ui.theme.LooprexTheme
+import com.example.looprex.data.local.model.product.ProductEntity
 
-//se dejan estas imagenes por defecto para mostrar como se veria pero no es la distribucion real de los productos
 @Composable
 fun ProductGridItem(
-    product: Product,
-    onProductClick: (Product) -> Unit
+    product: ProductEntity,
+    onProductClick: (ProductEntity) -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -43,6 +43,7 @@ fun ProductGridItem(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.hardware),
+                // CAMBIO 2: Accede a las propiedades de ProductEntity
                 contentDescription = product.name,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -58,7 +59,7 @@ fun ProductGridItem(
                 text = product.name,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2, // Limita el nombre a 2 líneas
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.height(40.dp)
             )
@@ -69,7 +70,7 @@ fun ProductGridItem(
                 text = "$${product.price}",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1, // Limita el nombre a 2 líneas
+                maxLines = 1,
             )
         }
     }
@@ -79,7 +80,7 @@ fun ProductGridItem(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CartItemCard(
-    product: Product
+    product: ProductEntity
 ) {
     Card(
         modifier = Modifier
@@ -172,15 +173,18 @@ fun CartItemCard(
 @Composable
 private fun ProductGridItemPreview() {
     LooprexTheme {
-        Row {
-            val sampleProduct = Product(
-                id = "1",
-                name = "ASUS Prime Radeon RX 9060 XT 16GB GDDR6 OC",
-                price = 559.590,
-                imageUrl = ""
-            )
-            ProductGridItem(product = sampleProduct, onProductClick = { product -> /* Handle product click */ })
-        }
+
+        val sampleProduct = ProductEntity(
+            productId = 1L,
+            name = "ASUS Prime Radeon RX 9060 XT 16GB GDDR6 OC",
+            price = 559.59,
+            description = "Una descripción de ejemplo para el producto que se muestra en la tarjeta.",
+            stock = 50,
+            productPhoto = null,
+            statusId = 1L,
+            categoryId = 2L
+        )
+        ProductGridItem(product = sampleProduct, onProductClick = {})
     }
 }
 
@@ -188,11 +192,16 @@ private fun ProductGridItemPreview() {
 @Composable
 private fun CartItemCardPreview() {
     LooprexTheme {
-        val sampleProduct = Product(
-            id = "1",
+
+        val sampleProduct = ProductEntity(
+            productId = 1L,
             name = "ASUS Prime Radeon RX 9060 XT 16GB GDDR6 OC.",
-            price = 559.590,
-            imageUrl = ""
+            price = 559.59,
+            description = "Descripción de ejemplo para el producto dentro del carrito de compras.",
+            stock = 10,
+            productPhoto = null,
+            statusId = 1L,
+            categoryId = 2L
         )
         CartItemCard(
             product = sampleProduct
