@@ -35,7 +35,7 @@ fun ProductGridItem(
             ),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.background
         )
     ){
         Column(
@@ -43,7 +43,6 @@ fun ProductGridItem(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.hardware),
-                // CAMBIO 2: Accede a las propiedades de ProductEntity
                 contentDescription = product.name,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -127,7 +126,6 @@ fun CartItemCard(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Envolvemos el TextField en una Box para limitar su tamaño
                 Box(modifier = Modifier.width(100.dp)) {
                     TextField(
                         value = "1 u.",
@@ -141,7 +139,6 @@ fun CartItemCard(
                         colors = TextFieldDefaults.colors(
                             unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                             focusedContainerColor = MaterialTheme.colorScheme.surface,
-                            //  color del borde
                             unfocusedIndicatorColor = MaterialTheme.colorScheme.primary,
                             focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                             disabledIndicatorColor = MaterialTheme.colorScheme.primary
@@ -151,13 +148,12 @@ fun CartItemCard(
                 }
             }
 
-            // Alineamos el botón de borrar abajo a la derecha
             Column(
-                modifier = Modifier.height(100.dp), // Damos altura a la columna para que el Space se expanda
+                modifier = Modifier.height(100.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.End
             ) {
-                Spacer(modifier = Modifier.weight(1f)) // Empuja el botón hacia abajo
+                Spacer(modifier = Modifier.weight(1f))
                 IconButton(onClick = { }) {
                     Icon(
                         imageVector = Icons.Default.Delete,

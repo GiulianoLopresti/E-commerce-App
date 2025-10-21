@@ -51,7 +51,7 @@ fun CategoryButton(
             .height(80.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
-            MaterialTheme.colorScheme.surfaceVariant,
+            MaterialTheme.colorScheme.tertiary,
             MaterialTheme.colorScheme.primary
         )
     ) {

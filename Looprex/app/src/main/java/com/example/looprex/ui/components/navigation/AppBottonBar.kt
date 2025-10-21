@@ -35,7 +35,7 @@ fun AppBottomBar(
                 vertical = 24.dp,
             )
             .clip(RoundedCornerShape(50.dp)),
-        containerColor = MaterialTheme.colorScheme.surfaceVariant
+        containerColor = MaterialTheme.colorScheme.tertiary
     ) {
         navItems.forEach { item ->
             val isSelected = currentRoute == item.route.path

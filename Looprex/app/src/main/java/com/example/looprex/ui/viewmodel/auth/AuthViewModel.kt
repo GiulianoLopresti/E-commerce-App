@@ -15,36 +15,36 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class LoginUiState(                                   // Estado de la pantalla Login
-    val email: String = "",                                // Campo email
-    val pass: String = "",                                 // Campo contraseña (texto)
-    val emailError: String? = null,                        // Error de email
-    val passError: String? = null,                         // (Opcional) error de pass en login
-    val isSubmitting: Boolean = false,                     // Flag de carga
-    val canSubmit: Boolean = false,                        // Habilitar botón
-    val success: Boolean = false,                          // Resultado OK
-    val errorMsg: String? = null                           // Error global (credenciales inválidas)
+data class LoginUiState(
+    val email: String = "",
+    val pass: String = "",
+    val emailError: String? = null,
+    val passError: String? = null,
+    val isSubmitting: Boolean = false,
+    val canSubmit: Boolean = false,
+    val success: Boolean = false,
+    val errorMsg: String? = null
 )
 
-data class RegisterUiState(                                // Estado de la pantalla Registro (<= 5 campos)
-    val name: String = "",                                 // 1) Nombre
-    val lastName: String = "",                             // 1) Apellido
-    val email: String = "",                                // 2) Email
-    val phone: String = "",                                // 3) Teléfono
-    val pass: String = "",                                 // 4) Contraseña
-    val confirm: String = "",                              // 5) Confirmación
+data class RegisterUiState(
+    val name: String = "",
+    val lastName: String = "",
+    val email: String = "",
+    val phone: String = "",
+    val pass: String = "",
+    val confirm: String = "",
 
-    val nameError: String? = null,                         // Errores por campo
+    val nameError: String? = null,
     val lastNameError: String? = null,
     val emailError: String? = null,
     val phoneError: String? = null,
     val passError: String? = null,
     val confirmError: String? = null,
 
-    val isSubmitting: Boolean = false,                     // Flag de carga
-    val canSubmit: Boolean = false,                        // Habilitar botón
-    val success: Boolean = false,                          // Resultado OK
-    val errorMsg: String? = null                           // Error global (ej: duplicado)
+    val isSubmitting: Boolean = false,
+    val canSubmit: Boolean = false,
+    val success: Boolean = false,
+    val errorMsg: String? = null
 )
 
 class AuthViewModel(
@@ -103,12 +103,12 @@ class AuthViewModel(
 
     //==========Register=========//
 
-    fun onNameChange(value: String) {                       // Handler del nombre
-        val filtered = value.filter { it.isLetter() || it.isWhitespace() } // Filtramos números/símbolos (solo letras/espacios)
-        _register.update {                                  // Guardamos + validamos
+    fun onNameChange(value: String) {
+        val filtered = value.filter { it.isLetter() || it.isWhitespace() }
+        _register.update {
             it.copy(name = filtered, nameError = validateName(filtered))
         }
-        recomputeRegisterCanSubmit()                        // Recalculamos habilitado
+        recomputeRegisterCanSubmit()
     }
 
     fun onLastNameChange(value: String) {
@@ -119,58 +119,57 @@ class AuthViewModel(
         recomputeRegisterCanSubmit()
     }
 
-    fun onRegisterEmailChange(value: String) {              // Handler del email
-        _register.update { it.copy(email = value, emailError = validateEmail(value)) } // Guardamos + validamos
+    fun onRegisterEmailChange(value: String) {
+        _register.update { it.copy(email = value, emailError = validateEmail(value)) }
         recomputeRegisterCanSubmit()
     }
 
-    fun onPhoneChange(value: String) {                      // Handler del teléfono
-        val digitsOnly = value.filter { it.isDigit() }      // Dejamos solo dígitos
-        _register.update {                                  // Guardamos + validamos
+    fun onPhoneChange(value: String) {
+        val digitsOnly = value.filter { it.isDigit() }
+        _register.update {
             it.copy(phone = digitsOnly, phoneError = validatePhone(digitsOnly))
         }
         recomputeRegisterCanSubmit()
     }
 
-    fun onRegisterPassChange(value: String) {               // Handler de la contraseña
-        _register.update { it.copy(pass = value, passError = validateStrongPassword(value)) } // Validamos seguridad
-        // Revalidamos confirmación con la nueva contraseña
+    fun onRegisterPassChange(value: String) {
+        _register.update { it.copy(pass = value, passError = validateStrongPassword(value)) }
+
         _register.update { it.copy(confirmError = validateConfirmPassword(it.pass, it.confirm)) }
         recomputeRegisterCanSubmit()
     }
 
-    fun onConfirmChange(value: String) {                    // Handler de confirmación
-        _register.update { it.copy(confirm = value, confirmError = validateConfirmPassword(it.pass, value)) } // Guardamos + validamos
+    fun onConfirmChange(value: String) {
+        _register.update { it.copy(confirm = value, confirmError = validateConfirmPassword(it.pass, value)) }
         recomputeRegisterCanSubmit()
     }
 
-    private fun recomputeRegisterCanSubmit() {              // Habilitar "Registrar" si todo OK
-        val s = _register.value                              // Tomamos el estado actual
-        val noErrors = listOf(s.nameError, s.emailError, s.phoneError, s.passError, s.confirmError).all { it == null } // Sin errores
-        val filled = s.name.isNotBlank() && s.email.isNotBlank() && s.phone.isNotBlank() && s.pass.isNotBlank() && s.confirm.isNotBlank() // Todo lleno
-        _register.update { it.copy(canSubmit = noErrors && filled) } // Actualizamos flag
+    private fun recomputeRegisterCanSubmit() {
+        val s = _register.value
+        val noErrors = listOf(s.nameError, s.emailError, s.phoneError, s.passError, s.confirmError).all { it == null }
+        val filled = s.name.isNotBlank() && s.email.isNotBlank() && s.phone.isNotBlank() && s.pass.isNotBlank() && s.confirm.isNotBlank()
+        _register.update { it.copy(canSubmit = noErrors && filled) }
     }
 
-    fun submitRegister() {                                  // Acción de registro (simulación async)
-        val s = _register.value                              // Snapshot del estado
-        if (!s.canSubmit || s.isSubmitting) return          // Evitamos reentradas
-        viewModelScope.launch {                             // Corrutina
-            _register.update { it.copy(isSubmitting = true, errorMsg = null, success = false) } // Loading
-            delay(700)                                      // Simulamos IO
+    fun submitRegister() {
+        val s = _register.value
+        if (!s.canSubmit || s.isSubmitting) return
+        viewModelScope.launch {
+            _register.update { it.copy(isSubmitting = true, errorMsg = null, success = false) }
+            delay(700)
 
             val result = repository.register(
                 rut = "",
                 lastName = s.lastName.trim(),
                 name = s.name.trim(),
                 email = s.email.trim(),
-                phone = s.phone.trim(),                     // Incluye teléfono
+                phone = s.phone.trim(),
                 password = s.pass,
             )
 
-            // Interpreta resultado y actualiza estado
             _register.update {
                 if (result.isSuccess) {
-                    it.copy(isSubmitting = false, success = true, errorMsg = null)  // OK
+                    it.copy(isSubmitting = false, success = true, errorMsg = null)
                 } else {
                     it.copy(isSubmitting = false, success = false,
                         errorMsg = result.exceptionOrNull()?.message ?: "No se pudo registrar")

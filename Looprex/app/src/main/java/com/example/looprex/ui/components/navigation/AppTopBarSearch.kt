@@ -47,7 +47,7 @@ fun AppTopBarSearch(
                 )
             },
             colors = SearchBarDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                containerColor = MaterialTheme.colorScheme.tertiary,
                 inputFieldColors = SearchBarDefaults.inputFieldColors(
                     unfocusedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     focusedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
