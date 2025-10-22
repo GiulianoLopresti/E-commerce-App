@@ -103,7 +103,7 @@ abstract class AppDatabase : RoomDatabase() {
             val vinaDelMarId = db.comunaDao().insert(ComunaEntity(name = "Viña del Mar", regionId = valpoRegionId))
 
             // ========== USERS ==========
-            val clienteUser1Id = db.userDao().insert(
+            val clientUser1Id = db.userDao().insert(
                 UserEntity(
                     rut = "11111111-1", name = "Pablo", lastName = "Nuñez",
                     email = "user1@gmail.com", phone = "911111111", password = "User123!",
@@ -122,7 +122,7 @@ abstract class AppDatabase : RoomDatabase() {
             val address1Id = db.addressDao().insert(
                 AddressEntity(
                     street = "Av. Providencia", number = "1234",
-                    userId = clienteUser1Id, comunaId = santiagoId
+                    userId = clientUser1Id, comunaId = santiagoId
                 )
             )
             val address2Id = db.addressDao().insert(
@@ -166,7 +166,7 @@ abstract class AppDatabase : RoomDatabase() {
                     orderNumber = "ORD-2025-001", buyDate = System.currentTimeMillis() - (86400000 * 5),
                     subtotal = 1899990.0, iva = 361098.10, shipping = 5990.0, total = 2267078.10,
                     paymentMethod = "Tarjeta de Débito", statusId = completedStatusId,
-                    addressId = address1Id, userId = clienteUser1Id
+                    addressId = address1Id, userId = clientUser1Id
                 )
             )
             val buy2Id = db.buyDao().insert(

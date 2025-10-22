@@ -45,8 +45,7 @@ fun HomeScreen(
         isLoading = uiState.isLoading,
         error = uiState.error,
         onProductClick = { product ->
-            // TODO: Navegar a DetailScreen con el productId
-            // navController.navigate("${Routes.Detail.path}/${product.productId}")
+            navController.navigate("product/${product.productId}")
         },
         currentRoute = "home",
         onNavItemClick = { route ->
@@ -77,6 +76,7 @@ private fun HomeContent(
 ) {
     Scaffold(
         topBar = {
+            //TODO: Añadir SearchBar logica de busqueda
             AppTopBarSearch(
                 query = searchQuery,
                 onQueryChange = onSearchQueryChange

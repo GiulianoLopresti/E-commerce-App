@@ -1,4 +1,4 @@
-package com.example.looprex.ui.screens
+package com.example.looprex.ui.screens.auth
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

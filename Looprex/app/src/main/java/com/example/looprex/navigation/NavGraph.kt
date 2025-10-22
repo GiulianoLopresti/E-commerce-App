@@ -5,13 +5,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.example.looprex.data.local.database.AppDatabase
-import com.example.looprex.data.repository.CategoryRepository
-import com.example.looprex.data.repository.ProductRepository
+import com.example.looprex.data.repository.*
 import com.example.looprex.ui.screens.*
+import com.example.looprex.ui.screens.auth.LoginScreen
+import com.example.looprex.ui.screens.auth.RegisterScreen
+import com.example.looprex.ui.screens.buys.CartScreen
+import com.example.looprex.ui.screens.buys.CheckoutScreen
+import com.example.looprex.ui.screens.buys.OrderConfirmationScreen
+import com.example.looprex.ui.screens.buys.ProductScreen
 import com.example.looprex.ui.viewmodel.auth.AuthViewModel
+import com.example.looprex.ui.viewmodel.cart.CartViewModel
+import com.example.looprex.ui.viewmodel.cart.CartViewModelFactory
+import com.example.looprex.ui.viewmodel.checkout.CheckoutViewModel
+import com.example.looprex.ui.viewmodel.checkout.CheckoutViewModelFactory
 import com.example.looprex.ui.viewmodel.product.ProductViewModel
 import com.example.looprex.ui.viewmodel.product.ProductViewModelFactory
 
@@ -20,15 +31,38 @@ fun AppNavGraph(
     navController: NavHostController,
     authViewModel: AuthViewModel
 ) {
-    // Obtener instancias de los repositorios para ProductViewModel
     val context = LocalContext.current.applicationContext
     val db = AppDatabase.getInstance(context)
 
+    // Repositorios
     val productRepository = ProductRepository(db.productDao())
     val categoryRepository = CategoryRepository(db.categoryDao())
+    val userRepository = UserRepository(db.userDao())
+    val addressRepository = AddressRepository(db.addressDao())
+    val comunaRepository = ComunaRepository(db.comunaDao())
+    val regionRepository = RegionRepository(db.regionDao())
+    val buyRepository = BuyRepository(db.buyDao())
+    val detailRepository = DetailRepository(db.detailDao())
 
+    // ViewModels
     val productViewModel: ProductViewModel = viewModel(
         factory = ProductViewModelFactory(productRepository, categoryRepository)
+    )
+
+    val cartViewModel: CartViewModel = viewModel(
+        factory = CartViewModelFactory()
+    )
+
+    val checkoutViewModel: CheckoutViewModel = viewModel(
+        factory = CheckoutViewModelFactory(
+            userRepository,
+            addressRepository,
+            comunaRepository,
+            regionRepository,
+            buyRepository,
+            detailRepository,
+            productRepository
+        )
     )
 
     NavHost(
@@ -47,9 +81,7 @@ fun AppNavGraph(
                 vm = authViewModel,
                 onLoginSuccess = {
                     navController.navigate(Routes.Home.path) {
-                        popUpTo(Routes.Login.path) {
-                            inclusive = true
-                        }
+                        popUpTo(Routes.Login.path) { inclusive = true }
                     }
                 },
                 onGoRegister = {
@@ -63,9 +95,7 @@ fun AppNavGraph(
                 vm = authViewModel,
                 onRegisterSuccess = {
                     navController.navigate(Routes.Login.path) {
-                        popUpTo(Routes.Register.path) {
-                            inclusive = true
-                        }
+                        popUpTo(Routes.Register.path) { inclusive = true }
                     }
                 },
                 onGoLogin = {
@@ -74,11 +104,60 @@ fun AppNavGraph(
             )
         }
 
-        // Home (con productos dinámicos)
+        // Home
         composable(Routes.Home.path) {
             HomeScreen(
                 navController = navController,
                 productViewModel = productViewModel
+            )
+        }
+
+        // Product Detail
+        composable(
+            route = "${Routes.ProductDetail.path}/{productId}",
+            arguments = listOf(navArgument("productId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val productId = backStackEntry.arguments?.getLong("productId") ?: 0L
+            ProductScreen(
+                productId = productId,
+                navController = navController,
+                cartViewModel = cartViewModel,
+                onGetProduct = { id ->
+                    // Buscar producto en la lista cargada
+                    productViewModel.uiState.value.products.find { it.productId == id }
+                }
+            )
+        }
+
+        // Cart
+        composable(Routes.Cart.path) {
+            CartScreen(
+                navController = navController,
+                cartViewModel = cartViewModel
+            )
+        }
+
+        // Checkout
+        composable(Routes.Checkout.path) {
+            CheckoutScreen(
+                navController = navController,
+                cartViewModel = cartViewModel,
+                checkoutViewModel = checkoutViewModel,
+                userId = 1L // TODO: Usar el userId real del usuario logueado
+            )
+        }
+
+        // Order Confirmation
+        composable(
+            route = "${Routes.OrderConfirmation.path}/{orderNumber}",
+            arguments = listOf(navArgument("orderNumber") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val orderNumber = backStackEntry.arguments?.getString("orderNumber")
+            OrderConfirmationScreen(
+                navController = navController,
+                cartViewModel = cartViewModel,
+                checkoutViewModel = checkoutViewModel,
+                orderNumber = orderNumber
             )
         }
 
