@@ -113,17 +113,6 @@ private fun RegisterContent(
     ) {
         Spacer(modifier = Modifier.height(16.dp))
 
-        IconButton(
-            onClick = onGoLogin,
-            modifier = Modifier.padding(16.dp).align(Alignment.TopStart)
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Volver a Inicio de Sesión",
-                tint = MaterialTheme.colorScheme.onBackground
-            )
-        }
-
         Column(
             modifier = Modifier
                 .fillMaxSize()

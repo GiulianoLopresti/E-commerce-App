@@ -66,9 +66,17 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("androidx.compose.material:material-icons-extended")
 
+    //Room(sqlLite)
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
+    //splash screen
     implementation("androidx.core:core-splashscreen:1.0.1")
 
+    //compilador Room
     ksp("androidx.room:room-compiler:2.6.1")
+    //cargar imagenes (en UI)
+    implementation("io.coil-kt:coil-compose:2.7.0")
+
+    //Data Store Preferencia
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
 }

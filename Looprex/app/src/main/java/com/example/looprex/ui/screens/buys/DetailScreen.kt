@@ -25,7 +25,7 @@ import com.example.looprex.ui.viewmodel.cart.CartViewModel
 import com.example.looprex.ui.viewmodel.checkout.CheckoutViewModel
 
 @Composable
-fun OrderConfirmationScreen(
+fun DetailScreen(
     navController: NavHostController,
     cartViewModel: CartViewModel,
     checkoutViewModel: CheckoutViewModel,

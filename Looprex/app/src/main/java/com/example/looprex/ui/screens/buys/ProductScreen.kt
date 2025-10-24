@@ -144,12 +144,6 @@ private fun ProductContent(
                         modifier = Modifier.weight(1f)
                     )
 
-                    Icon(
-                        imageVector = Icons.Outlined.FavoriteBorder,
-                        contentDescription = "Favorito",
-                        tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.size(32.dp)
-                    )
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))

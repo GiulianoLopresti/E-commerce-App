@@ -62,4 +62,80 @@ class UserRepository(
     suspend fun getAllUsers(): List<UserEntity> {
         return userDao.getAll()
     }
+
+    suspend fun updateUserPersonalData(
+        userId: Long,
+        rut: String,
+        name: String,
+        lastName: String,
+        phone: String
+    ): Result<Unit> {
+        return try {
+            val user = userDao.getById(userId)
+            if (user == null) {
+                return Result.failure(IllegalArgumentException("Usuario no encontrado"))
+            }
+            val updatedUser = user.copy(
+                rut = rut,
+                name = name,
+                lastName = lastName,
+                phone = phone
+            )
+            userDao.update(updatedUser)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateUserEmail(
+        userId: Long,
+        newEmail: String,
+        currentPassword: String
+    ): Result<Unit> {
+        return try {
+            val user = userDao.getById(userId)
+            if (user == null) {
+                return Result.failure(IllegalArgumentException("Usuario no encontrado"))
+            }
+
+            if (user.password != currentPassword) {
+                return Result.failure(IllegalArgumentException("Contraseña actual incorrecta"))
+            }
+
+            val emailExists = userDao.getByEmail(newEmail)
+            if (emailExists != null && emailExists.userId != userId) {
+                return Result.failure(IllegalArgumentException("El correo ya está registrado"))
+            }
+
+            val updatedUser = user.copy(email = newEmail)
+            userDao.update(updatedUser)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateUserPassword(
+        userId: Long,
+        currentPassword: String,
+        newPassword: String
+    ): Result<Unit> {
+        return try {
+            val user = userDao.getById(userId)
+            if (user == null) {
+                return Result.failure(IllegalArgumentException("Usuario no encontrado"))
+            }
+
+            if (user.password != currentPassword) {
+                return Result.failure(IllegalArgumentException("Contraseña actual incorrecta"))
+            }
+
+            val updatedUser = user.copy(password = newPassword)
+            userDao.update(updatedUser)
+            Result.success(Unit)
+            } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

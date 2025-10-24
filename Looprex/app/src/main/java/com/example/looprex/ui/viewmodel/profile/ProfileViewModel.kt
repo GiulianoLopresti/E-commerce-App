@@ -1,0 +1,64 @@
+package com.example.looprex.ui.viewmodel.profile
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.looprex.data.local.model.user.UserEntity
+import com.example.looprex.data.repository.UserRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class ProfileUiState(
+    val user: UserEntity? = null,
+    val isLoading: Boolean = true,
+    val error: String? = null,
+    val logoutRequested: Boolean = false
+)
+
+class ProfileViewModel(
+    private val userRepository: UserRepository
+): ViewModel() {
+
+    private val _uiState = MutableStateFlow(ProfileUiState())//viewModel
+    val uiState: StateFlow<ProfileUiState> = _uiState//ui
+
+    fun loadUserData(userId: Long) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null) }
+
+            try {
+                val user = userRepository.getUserById(userId)
+                _uiState.update {
+                    it.copy(
+                        user = user,
+                        isLoading = false
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = "Error al cargar datos: ${e.message}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun logout() {
+        _uiState.update {
+            it.copy(
+                logoutRequested = true
+            )
+        }
+    }
+
+    fun clearLogoutRequest(){
+        _uiState.update {
+            it.copy(
+                logoutRequested = false
+            )
+        }
+    }
+}
