@@ -53,15 +53,7 @@ class AddressViewModel(
     fun loadAddressData(userId: Long) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-
-            if (regionRepository.getAllRegions().isEmpty()) {
-                delay(1000) // Espera 1 segundo
-            }
-
-            if (comunaRepository.getAllComunas().isEmpty()) {
-                delay(1000) // Espera 1 segundo
-            }
-
+            delay(500)
             try {
                 Log.d("AddressVM", "Cargando regiones...")
                 val regions = regionRepository.getAllRegions()

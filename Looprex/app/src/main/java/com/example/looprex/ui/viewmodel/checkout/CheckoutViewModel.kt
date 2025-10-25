@@ -22,6 +22,8 @@ data class CheckoutUiState(
     val region: RegionEntity? = null,
     val selectedPaymentMethod: String = "Transferencia",
     val isSubmitting: Boolean = false,
+    val loadingProgress: Float = 0f,
+    val loadingMessage: String = "",
     val success: Boolean = false,
     val orderNumber: String? = null,
     val errorMsg: String? = null,
@@ -109,7 +111,19 @@ class CheckoutViewModel(
         if (state.isSubmitting) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isSubmitting = true, errorMsg = null) }
+            _uiState.update {
+                it.copy(
+                    isSubmitting = true,
+                    errorMsg = null,
+                    loadingProgress = 0f,
+                    loadingMessage = "Verificando datos..."
+                )
+            }
+
+            kotlinx.coroutines.delay(1000)
+            _uiState.update { it.copy(loadingProgress = 0.25f, loadingMessage = "Procesando pago...") }
+
+            kotlinx.coroutines.delay(1000)
 
             try {
                 val orderNumber = generateOrderNumber()
@@ -122,10 +136,13 @@ class CheckoutViewModel(
                     shipping = shipping,
                     total = total,
                     paymentMethod = state.selectedPaymentMethod,
-                    statusId = 3L, // Pendiente
+                    statusId = 3L,
                     addressId = state.address.addressId,
                     userId = state.user.userId
                 )
+
+                _uiState.update { it.copy(loadingProgress = 0.5f, loadingMessage = "Creando orden...") }
+                kotlinx.coroutines.delay(1000)
 
                 val buyResult = buyRepository.insertBuy(buy)
 
@@ -142,7 +159,9 @@ class CheckoutViewModel(
                         return@launch
                     }
 
-                    // Insertar detalles y actualizar stock
+                    _uiState.update { it.copy(loadingProgress = 0.75f, loadingMessage = "Actualizando inventario...") }
+                    kotlinx.coroutines.delay(1000)
+
                     cartItems.forEach { (productId, product) ->
                         val quantity = quantities[productId] ?: 0
 
@@ -159,17 +178,18 @@ class CheckoutViewModel(
                         try {
                             detailRepository.insertDetail(detail)
 
-                            // Actualizar stock
                             val newStock = product.stock - quantity
                             if (newStock >= 0) {
                                 val updatedProduct = product.copy(stock = newStock)
                                 productRepository.updateProduct(updatedProduct)
                             }
                         } catch (e: Exception) {
-                            // Log pero continuamos con otros productos
                             println("Error al insertar detalle: ${e.message}")
                         }
                     }
+
+                    _uiState.update { it.copy(loadingProgress = 1f, loadingMessage = "¡Completado!") }
+                    kotlinx.coroutines.delay(2000)
 
                     _uiState.update {
                         it.copy(
@@ -179,14 +199,18 @@ class CheckoutViewModel(
                             finalSubtotal = subtotal,
                             finalIva = iva,
                             finalShipping = shipping,
-                            finalTotal = total
+                            finalTotal = total,
+                            loadingProgress = 0f,
+                            loadingMessage = ""
                         )
                     }
                 } else {
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            errorMsg = buyResult.exceptionOrNull()?.message ?: "Error al crear la orden"
+                            errorMsg = buyResult.exceptionOrNull()?.message ?: "Error al crear la orden",
+                            loadingProgress = 0f,
+                            loadingMessage = ""
                         )
                     }
                 }
@@ -194,7 +218,9 @@ class CheckoutViewModel(
                 _uiState.update {
                     it.copy(
                         isSubmitting = false,
-                        errorMsg = "Error crítico: ${e.message}"
+                        errorMsg = "Error crítico: ${e.message}",
+                        loadingProgress = 0f,
+                        loadingMessage = ""
                     )
                 }
             }

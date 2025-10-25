@@ -2,6 +2,7 @@ package com.example.looprex.ui.screens.buys
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,7 +19,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.looprex.R
 import com.example.looprex.data.local.model.product.ProductEntity
@@ -147,8 +147,9 @@ private fun ProductContent(
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .padding(24.dp)
+                    .border(2.dp, MaterialTheme.colorScheme.primary)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(MaterialTheme.colorScheme.surface),
+                    .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
                 Image(

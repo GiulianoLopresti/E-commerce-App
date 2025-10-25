@@ -28,6 +28,7 @@ fun OrderStatusBadge(status: String) {
     val (backgroundColor, textColor, text) = when (status) {
         "Pendiente" -> Triple(Color(0xFFFFA726), Color.White, "Pendiente")
         "Completado" -> Triple(Color(0xFF66BB6A), Color.White, "Completado")
+        "En envío" -> Triple(Color(0xFF42A5F5), Color.White, "En envío")
         "Cancelado" -> Triple(MaterialTheme.colorScheme.error, Color.White, "Cancelado")
         else -> Triple(Color.Gray, Color.White, status)
     }
@@ -59,7 +60,7 @@ fun OrderItemCard(
             ),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = MaterialTheme.colorScheme.tertiary
         )
     ) {
         Column(
@@ -87,18 +88,30 @@ fun OrderItemCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(110.dp),
                 horizontalAlignment = Alignment.Start,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                val formattedDate = SimpleDateFormat("dd 'de' MMMM 'de' yyyy", Locale.getDefault()).format(Date(buy.buyDate))
-                OrderDetailRow(label = "N° de compra:", value = buy.orderNumber)
-                OrderDetailRow(label = "Fecha:", value = formattedDate)
-                OrderDetailRow(label = "Producto:", value = firstProduct.name, maxLines = 2)
-                OrderDetailRow(label = "Total:", value = PriceFormatter.format(buy.total), isHighlight = true)
-                OrderDetailRow(label = "Productos:", value = productCount.toString())
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(12.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        val formattedDate =
+                            SimpleDateFormat("dd 'de' MMMM 'de' yyyy", Locale.getDefault()).format(
+                                Date(buy.buyDate)
+                            )
+                        OrderDetailRow(label = "N° de compra:", value = buy.orderNumber)
+                        OrderDetailRow(label = "Fecha:", value = formattedDate)
+                        OrderDetailRow(label = "Producto:", value = firstProduct.name, maxLines = 2)
+                        OrderDetailRow(label = "Productos:", value = productCount.toString())
+                        OrderDetailRow(label = "Total:", value = PriceFormatter.format(buy.total), isHighlight = true)
+                    }
+                }
             }
         }
     }
@@ -110,7 +123,7 @@ private fun OrderDetailRow(label: String, value: String, maxLines: Int = 1, isHi
         Text(
             text = "$label ",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.primary
         )
         Text(
             text = value,

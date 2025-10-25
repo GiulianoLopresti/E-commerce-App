@@ -54,6 +54,7 @@ fun LoginScreen(
                 message = error,
                 duration = SnackbarDuration.Short
             )
+            kotlinx.coroutines.delay(2000)
             vm.clearLoginError()
         }
     }

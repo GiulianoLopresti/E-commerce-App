@@ -45,7 +45,11 @@ fun AppBottomBar(
 
             NavigationBarItem(
                 selected = isSelected,
-                onClick = { onNavItemClick(item.route.path) },
+                onClick = {
+                    if (currentRoute != item.route.path) {
+                        onNavItemClick(item.route.path)
+                    }
+                },
                 icon = {
                     if (item is NavBottomItem.Cart && cartItemCount > 0) {
                         BadgedBox(

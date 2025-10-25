@@ -170,6 +170,8 @@ fun AppNavGraph(
         }
 
         composable(Routes.Home.path) {
+            LaunchedEffect(Unit) {
+            }
             HomeScreen(
                 navController = navController,
                 productViewModel = productViewModel,
@@ -193,6 +195,8 @@ fun AppNavGraph(
         }
 
         composable(Routes.Cart.path) {
+            LaunchedEffect(Unit) {
+            }
             CartScreen(
                 navController = navController,
                 cartViewModel = cartViewModel

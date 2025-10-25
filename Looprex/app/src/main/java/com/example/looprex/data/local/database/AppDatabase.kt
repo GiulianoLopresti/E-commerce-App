@@ -89,7 +89,7 @@ abstract class AppDatabase : RoomDatabase() {
 
             // ========== STATUSES ==========
             val activeStatusId = db.statusDao().insert(StatusEntity(name = "Activo"))
-            val inactiveStatusId = db.statusDao().insert(StatusEntity(name = "Inactivo"))
+            val inactiveStatusId = db.statusDao().insert(StatusEntity(name = "En envío"))
             val pendingStatusId = db.statusDao().insert(StatusEntity(name = "Pendiente"))
             val completedStatusId = db.statusDao().insert(StatusEntity(name = "Completado"))
             val cancelledStatusId = db.statusDao().insert(StatusEntity(name = "Cancelado"))
@@ -153,7 +153,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ProductEntity(
                     stock = 15, productPhoto = null, name = "ASUS ROG Strix RTX 4090",
                     description = "Tarjeta gráfica de alto rendimiento con 24GB GDDR6X",
-                    price = 1899990, // Int
+                    price = 1899990,
                     statusId = activeStatusId, categoryId = graphsCatId
                 )
             )
@@ -161,7 +161,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ProductEntity(
                     stock = 30, productPhoto = null, name = "Ram DDR5 Corsair Vengeance",
                     description = "Corsair Vengeance DDR5 32GB (2x16GB) 5600MHz",
-                    price = 129990, // Int
+                    price = 129990,
                     statusId = activeStatusId, categoryId = ramsCatId
                 )
             )
@@ -169,7 +169,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ProductEntity(
                     stock = 20, productPhoto = null, name = "AMD Ryzen 9 7950X",
                     description = "Procesador de 16 núcleos y 32 hilos a 5.7GHz",
-                    price = 599990, // Int
+                    price = 599990,
                     statusId = activeStatusId, categoryId = processorsCatId
                 )
             )

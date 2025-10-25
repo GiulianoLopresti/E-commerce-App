@@ -96,12 +96,13 @@ fun ProfileScreen(
             AppBottomBar(
                 currentRoute = Routes.Profile.path,
                 onNavItemClick = { route ->
-                    navController.navigate(route) {
-                        popUpTo(navController.graph.startDestinationId) {
-                            saveState = true
+                    if (route != Routes.Profile.path) {
+                        navController.navigate(route) {
+                            popUpTo("home") {
+                                inclusive = false
+                            }
+                            launchSingleTop = true
                         }
-                        launchSingleTop = true
-                        restoreState = true
                     }
                 }
             )
@@ -246,15 +247,19 @@ fun ProfileScreen(
                     // Diálogo de confirmación
                     if (showLogoutDialog) {
                         AlertDialog(
+                            containerColor = MaterialTheme.colorScheme.background,
+                            modifier = Modifier,
                             onDismissRequest = { showLogoutDialog = false },
                             title = {
                                 Text(
+                                    color = MaterialTheme.colorScheme.secondary,
                                     text = "Cerrar sesión",
                                     style = MaterialTheme.typography.titleLarge
                                 )
                             },
                             text = {
                                 Text(
+                                    color = MaterialTheme.colorScheme.primary,
                                     text = "¿Estás seguro de que quieres cerrar sesión?",
                                     style = MaterialTheme.typography.bodyMedium
                                 )

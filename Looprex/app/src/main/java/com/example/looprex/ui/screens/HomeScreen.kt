@@ -50,12 +50,14 @@ fun HomeScreen(
         },
         currentRoute = "home",
         onNavItemClick = { route ->
-            navController.navigate(route) {
-                popUpTo(navController.graph.startDestinationId) {
-                    saveState = true
+            if (route != "home") {
+                navController.navigate(route) {
+                    popUpTo("home") {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
                 }
-                launchSingleTop = true
-                restoreState = true
             }
         },
         cartItemCount = cartState.quantities.values.sum()

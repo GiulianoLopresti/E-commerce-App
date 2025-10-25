@@ -64,11 +64,10 @@ fun CartScreen(
                 currentRoute = "cart",
                 onNavItemClick = { route ->
                     navController.navigate(route) {
-                        popUpTo(navController.graph.startDestinationId) {
-                            saveState = true
+                        popUpTo("home") {
+                            inclusive = false
                         }
                         launchSingleTop = true
-                        restoreState = true
                     }
                 },
                 cartItemCount = uiState.quantities.values.sum()

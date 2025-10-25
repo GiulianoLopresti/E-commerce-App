@@ -65,6 +65,7 @@ class AuthViewModel(
         recomputeLoginCanSubmit()
     }
 
+
     fun onLoginPassChange(value: String) {
         _login.update { it.copy(pass = value) }
         recomputeLoginCanSubmit()
@@ -94,7 +95,9 @@ class AuthViewModel(
                         isSubmitting = false,
                         success = true,
                         errorMsg = null,
-                        userId = user?.userId
+                        userId = user?.userId,
+                        email = "",
+                        pass = ""
                     )
                 } else {
                     it.copy(

@@ -6,6 +6,7 @@ import com.example.looprex.data.local.model.category.CategoryEntity
 import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.data.repository.CategoryRepository
 import com.example.looprex.data.repository.ProductRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -36,8 +37,9 @@ class ProductViewModel(
     private fun loadData() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
-
+            delay(800)
             try {
+
                 val categories = categoryRepository.getAllCategories()
                 val products = productRepository.getAllProducts()
 

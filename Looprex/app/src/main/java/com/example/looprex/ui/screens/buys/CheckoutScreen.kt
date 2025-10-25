@@ -24,7 +24,8 @@ import com.example.looprex.ui.viewmodel.cart.CartViewModel
 import com.example.looprex.ui.viewmodel.checkout.CheckoutViewModel
 import com.example.looprex.data.local.model.address.AddressEntity
 import com.example.looprex.data.local.model.user.UserEntity
-import com.example.looprex.ui.components.state.LoadingOverlay
+import com.example.looprex.ui.components.state.LoadingOverlayWithProgress
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,33 +51,37 @@ fun CheckoutScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Carrito",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver",
-                            tint = MaterialTheme.colorScheme.primary
+    LaunchedEffect(checkoutState.isSubmitting) {
+        android.util.Log.d("CheckoutScreen", " isSubmitting cambió a: ${checkoutState.isSubmitting}")
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = "Checkout",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.primary
                         )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Volver",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    )
                 )
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { paddingValues ->
-        Box(modifier = Modifier.fillMaxSize()) {
+            },
+            containerColor = MaterialTheme.colorScheme.background
+        ) { paddingValues ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -154,16 +159,15 @@ fun CheckoutScreen(
                         )
                     },
                     enabled = checkoutState.missingData.isEmpty() && !checkoutState.isSubmitting,
-                    isLoading = false
+                    isLoading = checkoutState.isSubmitting
                 )
             }
-
-            // Overlay de loading
-            LoadingOverlay(
-                isLoading = checkoutState.isSubmitting,
-                message = "Procesando tu pedido..."
-            )
         }
+        LoadingOverlayWithProgress(
+            isLoading = checkoutState.isSubmitting,
+            progress = checkoutState.loadingProgress,
+            message = checkoutState.loadingMessage
+        )
     }
 }
 
