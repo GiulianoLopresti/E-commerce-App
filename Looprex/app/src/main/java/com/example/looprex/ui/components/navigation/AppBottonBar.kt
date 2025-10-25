@@ -2,6 +2,8 @@ package com.example.looprex.ui.components.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -20,7 +22,8 @@ import com.example.looprex.ui.theme.LooprexTheme
 @Composable
 fun AppBottomBar(
     currentRoute: String?,
-    onNavItemClick: (String) -> Unit
+    onNavItemClick: (String) -> Unit,
+    cartItemCount: Int = 0
 ) {
     val navItems = listOf(
         NavBottomItem.Home,
@@ -43,9 +46,28 @@ fun AppBottomBar(
             NavigationBarItem(
                 selected = isSelected,
                 onClick = { onNavItemClick(item.route.path) },
-                icon = {Icon(item.icon, contentDescription = item.title) },
-                label = {
-                    Text(item.title) },
+                icon = {
+                    if (item is NavBottomItem.Cart && cartItemCount > 0) {
+                        BadgedBox(
+                            badge = {
+                                Badge(
+                                    containerColor = MaterialTheme.colorScheme.secondary,
+                                    contentColor = MaterialTheme.colorScheme.background
+                                ) {
+                                    Text(
+                                        text = if (cartItemCount > 99) "99+" else cartItemCount.toString(),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            }
+                        ) {
+                            Icon(item.icon, contentDescription = item.title)
+                        }
+                    } else {
+                        Icon(item.icon, contentDescription = item.title)
+                    }
+                },
+                label = { Text(item.title) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = MaterialTheme.colorScheme.secondary,
                     selectedTextColor = MaterialTheme.colorScheme.secondary,

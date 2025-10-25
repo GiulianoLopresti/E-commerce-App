@@ -18,7 +18,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun Splash(navController: NavHostController) {
     LaunchedEffect(key1 = true) {
-        delay(2000)
+        delay(1000)
         navController.navigate(Routes.Login.path) {
             popUpTo(Routes.Splash.path) {
                 inclusive = true

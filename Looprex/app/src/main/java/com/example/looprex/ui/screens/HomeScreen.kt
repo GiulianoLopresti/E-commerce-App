@@ -14,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -25,15 +24,17 @@ import com.example.looprex.ui.components.common.cards.ProductGridItem
 import com.example.looprex.ui.components.navigation.AppBottomBar
 import com.example.looprex.ui.components.navigation.AppTopBarSearch
 import com.example.looprex.ui.components.state.LoadingState
-import com.example.looprex.ui.theme.LooprexTheme
+import com.example.looprex.ui.viewmodel.cart.CartViewModel
 import com.example.looprex.ui.viewmodel.product.ProductViewModel
 
 @Composable
 fun HomeScreen(
     navController: NavHostController,
-    productViewModel: ProductViewModel
+    productViewModel: ProductViewModel,
+    cartViewModel: CartViewModel
 ) {
     val uiState by productViewModel.uiState.collectAsStateWithLifecycle()
+    val cartState by cartViewModel.uiState.collectAsStateWithLifecycle()
 
     HomeContent(
         searchQuery = uiState.searchQuery,
@@ -56,7 +57,8 @@ fun HomeScreen(
                 launchSingleTop = true
                 restoreState = true
             }
-        }
+        },
+        cartItemCount = cartState.quantities.values.sum()
     )
 }
 
@@ -72,11 +74,11 @@ private fun HomeContent(
     error: String?,
     onProductClick: (ProductEntity) -> Unit,
     currentRoute: String,
-    onNavItemClick: (String) -> Unit
+    onNavItemClick: (String) -> Unit,
+    cartItemCount: Int
 ) {
     Scaffold(
         topBar = {
-            //TODO: Añadir SearchBar logica de busqueda
             AppTopBarSearch(
                 query = searchQuery,
                 onQueryChange = onSearchQueryChange
@@ -85,7 +87,8 @@ private fun HomeContent(
         bottomBar = {
             AppBottomBar(
                 currentRoute = currentRoute,
-                onNavItemClick = onNavItemClick
+                onNavItemClick = onNavItemClick,
+                cartItemCount = cartItemCount
             )
         },
         containerColor = MaterialTheme.colorScheme.background

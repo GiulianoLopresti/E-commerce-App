@@ -14,15 +14,21 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class OrderItem(
+data class ProductInOrder(
+    val product: ProductEntity,
+    val quantity: Int,
+    val subtotal: Int
+)
+
+data class OrderItemWithDetails(
     val buy: BuyEntity,
     val status: StatusEntity,
-    val firstProduct: ProductEntity,
-    val productCount: Int
+    val products: List<ProductInOrder>,
+    val totalProducts: Int
 )
 
 data class MyOrdersUiState(
-    val orders: List<OrderItem> = emptyList(),
+    val orders: List<OrderItemWithDetails> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null
 )
@@ -38,34 +44,41 @@ class MyOrdersViewModel (
 
     fun loadOrders(userId: Long) {
         viewModelScope.launch {
-            _uiState.update { it.copy(
+            _uiState.update {
+                it.copy(
                 isLoading = true,
                 error = null
-            ) }
+                )
+            }
 
             try {
                 val buys = buyRepository.getBuysByUser(userId)
 
                 val orders = buys.mapNotNull { buy ->
                     try {
-                        // Obtener detalles de la compra
                         val details = detailRepository.getDetailsByBuy(buy.buyId)
 
                         if (details.isEmpty()) return@mapNotNull null
 
-                        // Obtener el primer producto
-                        val firstProductId = details.first().productId
-                        val firstProduct = productRepository.getProductById(firstProductId)
+                        val productsInOrder = details.mapNotNull { detail ->
+                            val product = productRepository.getProductById(detail.productId)
+                            if (product != null) {
+                                ProductInOrder(
+                                    product = product,
+                                    quantity = detail.quantity,
+                                    subtotal = detail.subtotal
+                                )
+                            } else null
+                        }
 
-                        // Obtener estado
                         val status = statusRepository.getStatusById(buy.statusId)
 
-                        if (firstProduct != null && status != null) {
-                            OrderItem(
+                        if (status != null && productsInOrder.isNotEmpty()) {
+                            OrderItemWithDetails(
                                 buy = buy,
                                 status = status,
-                                firstProduct = firstProduct,
-                                productCount = details.size
+                                products = productsInOrder,
+                                totalProducts = details.size
                             )
                         } else null
                     } catch (e: Exception) {
@@ -75,7 +88,7 @@ class MyOrdersViewModel (
 
                 _uiState.update {
                     it.copy(
-                        orders = orders,
+                        orders = orders.sortedByDescending { order -> order.buy.buyDate },
                         isLoading = false
                     )
                 }

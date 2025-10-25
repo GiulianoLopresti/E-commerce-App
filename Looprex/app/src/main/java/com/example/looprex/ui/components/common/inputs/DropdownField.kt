@@ -5,6 +5,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -25,33 +26,30 @@ fun <T> DropdownField(
     Column(modifier = modifier) {
         ExposedDropdownMenuBox(
             expanded = expanded,
-            onExpandedChange = { if (enabled) expanded = !expanded }
+            onExpandedChange = {
+                if (enabled) {
+                    expanded = it
+                }
+            }
         ) {
-            TextField(
+            OutlinedTextField(
                 value = selectedItem?.let { itemLabel(it) } ?: "",
                 onValueChange = {},
                 readOnly = true,
                 label = { Text(label) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
+                    .menuAnchor(),
                 trailingIcon = {
                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                 },
                 enabled = enabled,
                 isError = isError,
-                shape = RoundedCornerShape(8.dp),
-                colors = TextFieldDefaults.colors(
+                colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.tertiary,
                     unfocusedContainerColor = MaterialTheme.colorScheme.tertiary,
-                    disabledContainerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f),
-                    errorContainerColor = MaterialTheme.colorScheme.tertiary,
-                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                    unfocusedIndicatorColor = MaterialTheme.colorScheme.onSecondary,
-                    disabledIndicatorColor = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.3f),
-                    errorIndicatorColor = MaterialTheme.colorScheme.error,
-                    focusedLabelColor = MaterialTheme.colorScheme.primary,
-                    unfocusedLabelColor = MaterialTheme.colorScheme.onSecondary
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.onSecondary
                 )
             )
 

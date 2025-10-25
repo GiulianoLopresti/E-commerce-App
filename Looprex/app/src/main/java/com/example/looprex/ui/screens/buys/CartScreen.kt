@@ -23,6 +23,7 @@ import androidx.navigation.NavHostController
 import com.example.looprex.R
 import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.ui.components.common.MainButton
+import com.example.looprex.ui.components.navigation.AppBottomBar
 import com.example.looprex.ui.viewmodel.cart.CartViewModel
 import com.example.looprex.utils.PriceFormatter
 
@@ -58,8 +59,21 @@ fun CartScreen(
                 )
             )
         },
-        //TODO: Añadir BottomBar, para volver y navegar
-        bottomBar = {},
+        bottomBar = {
+            AppBottomBar(
+                currentRoute = "cart",
+                onNavItemClick = { route ->
+                    navController.navigate(route) {
+                        popUpTo(navController.graph.startDestinationId) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                cartItemCount = uiState.quantities.values.sum()
+            )
+        },
         containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         if (uiState.items.isEmpty()) {
@@ -139,7 +153,6 @@ fun CartScreen(
     }
 }
 
-//TODO: al momento de añadir más productos, en proceso de pensar en una solución
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CartItemCard(
@@ -161,7 +174,6 @@ private fun CartItemCard(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Imagen
             Image(
                 painter = painterResource(id = R.drawable.hardware),
                 contentDescription = product.name,
@@ -174,7 +186,6 @@ private fun CartItemCard(
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            // Info del producto
             Column(
                 modifier = Modifier.weight(1f)
             ) {
@@ -196,10 +207,9 @@ private fun CartItemCard(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Selector de cantidad
                 ExposedDropdownMenuBox(
                     expanded = expanded,
-                    onExpandedChange = { expanded = !expanded }
+                    onExpandedChange = { expanded = it }
                 ) {
                     TextField(
                         value = "$quantity u.",
@@ -241,7 +251,6 @@ private fun CartItemCard(
                 }
             }
 
-            // Botón eliminar
             Column(
                 modifier = Modifier.height(100.dp),
                 verticalArrangement = Arrangement.SpaceBetween,

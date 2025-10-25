@@ -118,11 +118,12 @@ fun MyOrdersScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(uiState.orders) { orderItem ->
+                        val firstProductInOrder = orderItem.products.firstOrNull()?.product
                         OrderItemCard(
                             buy = orderItem.buy,
                             statusString = orderItem.status.name,
-                            firstProduct = orderItem.firstProduct,
-                            productCount = orderItem.productCount
+                            firstProduct = firstProductInOrder!!,
+                            productCount = orderItem.totalProducts
                         )
                     }
                 }

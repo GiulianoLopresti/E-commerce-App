@@ -1,7 +1,7 @@
 package com.example.looprex.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
+import android.os.Build
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -14,7 +14,7 @@ private val DarkColorScheme = DarkColorPalette
 
 @Composable
 fun LooprexTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(), // oscura por defecto
+    darkTheme: Boolean = true, // Siempre en modo oscuro
     content: @Composable () -> Unit
 ) {
     val colorScheme = DarkColorScheme
@@ -23,13 +23,18 @@ fun LooprexTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            // Asignamos el color de la barra de estado y navegación
+            val insetsController = WindowCompat.getInsetsController(window, view)
+
             window.statusBarColor = colorScheme.background.toArgb()
             window.navigationBarColor = colorScheme.background.toArgb()
 
-            // Definimos el color de los iconos de la barra de estado (reloj, batería)
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
-            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
+            insetsController.isAppearanceLightStatusBars = false
+            insetsController.isAppearanceLightNavigationBars = false
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isStatusBarContrastEnforced = false
+                window.isNavigationBarContrastEnforced = false
+            }
         }
     }
 

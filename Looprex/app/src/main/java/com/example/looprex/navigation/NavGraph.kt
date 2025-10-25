@@ -21,7 +21,7 @@ import com.example.looprex.ui.screens.buys.CheckoutScreen
 import com.example.looprex.ui.screens.buys.DetailScreen
 import com.example.looprex.ui.screens.buys.ProductScreen
 import com.example.looprex.ui.screens.personal.*
-//import com.example.looprex.ui.screens.admin.AdminScreen
+import com.example.looprex.ui.screens.AdminScreen
 import com.example.looprex.ui.viewmodel.address.AddressViewModel
 import com.example.looprex.ui.viewmodel.address.AddressViewModelFactory
 import com.example.looprex.ui.viewmodel.admin.AdminViewModel
@@ -40,8 +40,6 @@ import com.example.looprex.ui.viewmodel.product.ProductViewModelFactory
 import com.example.looprex.ui.viewmodel.profile.*
 import com.example.looprex.ui.viewmodel.security.SecurityViewModel
 import com.example.looprex.ui.viewmodel.security.SecurityViewModelFactory
-//import com.example.looprex.ui.viewmodel.admin.AdminViewModel
-//import com.example.looprex.ui.viewmodel.admin.AdminViewModelFactory
 
 @Composable
 fun AppNavGraph(
@@ -138,12 +136,10 @@ fun AppNavGraph(
         startDestination = startDestination,
         modifier = Modifier
     ) {
-        // Splash
         composable(Routes.Splash.path) {
             Splash(navController = navController)
         }
 
-        // Auth
         composable(Routes.Login.path) {
             LoginScreen(
                 vm = authViewModel,
@@ -173,15 +169,14 @@ fun AppNavGraph(
             )
         }
 
-        // Home
         composable(Routes.Home.path) {
             HomeScreen(
                 navController = navController,
                 productViewModel = productViewModel,
+                cartViewModel = cartViewModel
             )
         }
 
-        // Product Detail
         composable(
             route = "${Routes.ProductDetail.path}/{productId}",
             arguments = listOf(navArgument("productId") { type = NavType.LongType })
@@ -197,7 +192,6 @@ fun AppNavGraph(
             )
         }
 
-        // Cart
         composable(Routes.Cart.path) {
             CartScreen(
                 navController = navController,
@@ -205,7 +199,6 @@ fun AppNavGraph(
             )
         }
 
-        // Checkout
         composable(Routes.Checkout.path) {
             CheckoutScreen(
                 navController = navController,
@@ -215,7 +208,6 @@ fun AppNavGraph(
             )
         }
 
-        // Order Confirmation
         composable(
             route = "${Routes.Detail.path}/{orderNumber}",
             arguments = listOf(navArgument("orderNumber") { type = NavType.StringType })
@@ -229,17 +221,18 @@ fun AppNavGraph(
             )
         }
 
-        // Profile
         composable(Routes.Profile.path) {
             ProfileScreen(
                 navController = navController,
                 viewModel = profileViewModel,
                 sessionManager = sessionManager,
-                userId = loggedUserId ?: 1L
+                userId = loggedUserId ?: 1L,
+                onNavigateToAdmin = {
+                    navController.navigate(Routes.Admin.path)
+                }
             )
         }
 
-        // Personal Data
         composable(Routes.PersonalData.path) {
             PersonalDataScreen(
                 navController = navController,
@@ -248,7 +241,6 @@ fun AppNavGraph(
             )
         }
 
-        // Address
         composable(Routes.Address.path) {
             AddressScreen(
                 navController = navController,
@@ -257,7 +249,6 @@ fun AppNavGraph(
             )
         }
 
-        // Security
         composable(Routes.Security.path) {
             SecurityScreen(
                 navController = navController,
@@ -266,7 +257,6 @@ fun AppNavGraph(
             )
         }
 
-        // My Orders
         composable(Routes.Orders.path) {
             MyOrdersScreen(
                 navController = navController,
@@ -275,9 +265,7 @@ fun AppNavGraph(
             )
         }
 
-
         composable(Routes.Admin.path) {
-            // TODO: Verificar que el usuario sea admin
             AdminScreen(
                 navController = navController,
                 viewModel = adminViewModel

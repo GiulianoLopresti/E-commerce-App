@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,9 +23,7 @@ import androidx.navigation.NavHostController
 import com.example.looprex.R
 import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.ui.components.common.AddButton
-import com.example.looprex.ui.components.common.cards.CartBadge
 import com.example.looprex.ui.viewmodel.cart.CartViewModel
-import com.example.looprex.ui.viewmodel.product.ProductViewModel
 import com.example.looprex.utils.PriceFormatter
 import kotlinx.coroutines.launch
 
@@ -35,10 +32,9 @@ fun ProductScreen(
     productId: Long,
     navController: NavHostController,
     cartViewModel: CartViewModel,
-    onGetProduct: (Long) -> ProductEntity? // Función para obtener el producto
+    onGetProduct: (Long) -> ProductEntity?
 ) {
     val product = remember(productId) { onGetProduct(productId) }
-    val cartState by cartViewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -58,7 +54,6 @@ fun ProductScreen(
         onBack = { navController.popBackStack() },
         onAddToCart = { quantity ->
             cartViewModel.addProduct(product, quantity)
-            // Mostrar Snackbar en lugar de navegar
             scope.launch {
                 snackbarHostState.showSnackbar(
                     message = "Producto añadido al carrito",
@@ -117,11 +112,20 @@ private fun ProductContent(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
-                        // Badge animado
-                        CartBadge(
-                            count = cartItemCount,
-                            modifier = Modifier.align(Alignment.TopEnd)
-                        )
+                        if (cartItemCount > 0) {
+                            Badge(
+                                containerColor = MaterialTheme.colorScheme.secondary,
+                                contentColor = MaterialTheme.colorScheme.background,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = (-8).dp, y = 8.dp)
+                            ) {
+                                Text(
+                                    text = if (cartItemCount > 99) "99+" else cartItemCount.toString(),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -205,8 +209,6 @@ private fun ProductContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    //TODO: que el boton no dirija hacia el carrito, sino que haga que el icono de carrito se muestre
-                    // haciendo una animacion de añadido
                     AddButton(
                         modifier = Modifier.weight(1f),
                         text = "Añadir al carro",
@@ -281,7 +283,7 @@ private fun QuantitySelector(
 
     ExposedDropdownMenuBox(
         expanded = expanded,
-        onExpandedChange = { expanded = !expanded }
+        onExpandedChange = { expanded = it }
     ) {
         TextField(
             value = "$selectedQuantity u.",

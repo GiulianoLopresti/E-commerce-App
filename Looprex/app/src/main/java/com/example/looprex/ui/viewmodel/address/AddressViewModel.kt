@@ -1,6 +1,7 @@
 package com.example.looprex.ui.viewmodel.address
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.looprex.data.local.model.address.AddressEntity
@@ -53,23 +54,32 @@ class AddressViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
-            try {
-                // Cargar regiones
-                val regions = regionRepository.getAllRegions()
+            if (regionRepository.getAllRegions().isEmpty()) {
+                delay(1000) // Espera 1 segundo
+            }
 
-                // Cargar dirección existente del usuario
+            if (comunaRepository.getAllComunas().isEmpty()) {
+                delay(1000) // Espera 1 segundo
+            }
+
+            try {
+                Log.d("AddressVM", "Cargando regiones...")
+                val regions = regionRepository.getAllRegions()
+                Log.d("AddressVM", "Regiones cargadas: ${regions.size}")
+
                 val addresses = addressRepository.getAddressesByUser(userId)
                 val address = addresses.firstOrNull()
 
                 if (address != null) {
-                    // Si existe dirección, cargar sus datos
+                    Log.d("AddressVM", "Dirección encontrada: ${address.street}")
                     val comuna = comunaRepository.getComunaById(address.comunaId)
                     val regionId = comuna?.regionId
 
-                    // Cargar comunas de la región
                     val comunas = if (regionId != null) {
                         comunaRepository.getComunasByRegion(regionId)
                     } else emptyList()
+
+                    Log.d("AddressVM", "Comuna: ${comuna?.name}, Región ID: $regionId")
 
                     _uiState.update {
                         it.copy(
@@ -84,10 +94,11 @@ class AddressViewModel(
                         )
                     }
                 } else {
-                    // No existe dirección
+                    Log.d("AddressVM", "No existe dirección")
                     _uiState.update {
                         it.copy(
                             regions = regions,
+                            comunas = emptyList(),
                             isLoading = false
                         )
                     }
@@ -95,6 +106,7 @@ class AddressViewModel(
 
                 recomputeCanSubmit()
             } catch (e: Exception) {
+                Log.e("AddressVM", "Error al cargar datos: ${e.message}")
                 _uiState.update {
                     it.copy(isLoading = false, errorMsg = "Error: ${e.message}")
                 }
@@ -206,15 +218,18 @@ class AddressViewModel(
 
     fun onRegionSelected(regionId: Long) {
         viewModelScope.launch {
-            // Cargar comunas de la región seleccionada
+            Log.d("AddressVM", "Región seleccionada: $regionId")
+
             val comunas = comunaRepository.getComunasByRegion(regionId)
+            Log.d("AddressVM", "Comunas cargadas: ${comunas.size}")
 
             _uiState.update {
                 it.copy(
                     selectedRegionId = regionId,
-                    selectedComunaId = null, // Resetear comuna al cambiar región
+                    selectedComunaId = null,
                     comunas = comunas,
-                    regionError = null
+                    regionError = null,
+                    comunaError = null
                 )
             }
             recomputeCanSubmit()
@@ -222,6 +237,7 @@ class AddressViewModel(
     }
 
     fun onComunaSelected(comunaId: Long) {
+        Log.d("AddressVM", "Comuna seleccionada: $comunaId")
         _uiState.update {
             it.copy(selectedComunaId = comunaId, comunaError = null)
         }

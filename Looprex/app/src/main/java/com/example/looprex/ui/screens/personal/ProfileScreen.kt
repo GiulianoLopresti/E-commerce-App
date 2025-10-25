@@ -31,7 +31,6 @@ import com.example.looprex.ui.components.navigation.AppBottomBar
 import com.example.looprex.ui.components.profile.ProfileMenuItem
 import com.example.looprex.ui.components.state.LoadingState
 import com.example.looprex.ui.viewmodel.profile.ProfileViewModel
-import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
@@ -42,7 +41,8 @@ fun ProfileScreen(
     navController: NavHostController,
     viewModel: ProfileViewModel,
     sessionManager: SessionManager,
-    userId: Long
+    userId: Long,
+    onNavigateToAdmin: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -172,6 +172,7 @@ fun ProfileScreen(
                     // Ícono de cámara superpuesto
                     Box(
                         modifier = Modifier
+                            .offset(x = (-8).dp, y = (-8).dp)
                             .align(Alignment.BottomEnd)
                             .size(36.dp)
                             .clip(CircleShape)
@@ -200,6 +201,15 @@ fun ProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+
+                    if (uiState.user?.roleId == 1) {
+                        ProfileMenuItem(
+                            icon = Icons.Default.AdminPanelSettings,
+                            title = "Administración",
+                            onClick = onNavigateToAdmin
+                        )
+                    }
+
                     ProfileMenuItem(
                         icon = Icons.Default.Person,
                         title = "Datos personales",

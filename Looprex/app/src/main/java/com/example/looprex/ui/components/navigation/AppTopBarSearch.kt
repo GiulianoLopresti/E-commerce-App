@@ -24,13 +24,12 @@ fun AppTopBarSearch(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Usamos un Box para poder aplicar padding y que la barra "flote"
     Box(modifier = modifier.padding(horizontal = 24.dp, vertical = 10.dp)) {
 
         SearchBar(
             query = query,
             onQueryChange = onQueryChange,
-            onSearch = { /* Lógica cuando el usuario presiona "Enter" */ },
+            onSearch = {},
 
             active = false,
             onActiveChange = {},
