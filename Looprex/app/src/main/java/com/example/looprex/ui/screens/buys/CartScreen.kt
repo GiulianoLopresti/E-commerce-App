@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -25,7 +24,7 @@ import com.example.looprex.R
 import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.ui.components.common.MainButton
 import com.example.looprex.ui.viewmodel.cart.CartViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.looprex.utils.PriceFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -190,7 +189,7 @@ private fun CartItemCard(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "$${"%.0f".format(product.price)}",
+                    text = PriceFormatter.format(product.price),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary
                 )

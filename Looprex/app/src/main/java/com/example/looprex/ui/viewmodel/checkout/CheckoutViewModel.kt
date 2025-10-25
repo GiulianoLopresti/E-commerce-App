@@ -26,10 +26,10 @@ data class CheckoutUiState(
     val orderNumber: String? = null,
     val errorMsg: String? = null,
     val missingData: List<String> = emptyList(),
-    val finalSubtotal: Double = 0.0,
-    val finalIva: Double = 0.0,
-    val finalShipping: Double = 0.0,
-    val finalTotal: Double = 0.0
+    val finalSubtotal: Int = 0,
+    val finalIva: Int = 0,
+    val finalShipping: Int = 0,
+    val finalTotal: Int = 0
 )
 
 class CheckoutViewModel(
@@ -80,19 +80,29 @@ class CheckoutViewModel(
         _uiState.update { it.copy(selectedPaymentMethod = method) }
     }
 
-    //confirmacion de orden
     fun placeOrder(
         cartItems: Map<Long, ProductEntity>,
         quantities: Map<Long, Int>,
-        subtotal: Double,
-        iva: Double,
-        shipping: Double,
-        total: Double
+        subtotal: Int,
+        iva: Int,
+        shipping: Int,
+        total: Int
     ) {
         val state = _uiState.value
 
-        if (state.user == null || state.address == null) {
-            _uiState.update { it.copy(errorMsg = "Faltan datos obligatorios") }
+        // Validaciones previas
+        if (state.user == null) {
+            _uiState.update { it.copy(errorMsg = "Usuario no encontrado") }
+            return
+        }
+
+        if (state.address == null) {
+            _uiState.update { it.copy(errorMsg = "Dirección no encontrada") }
+            return
+        }
+
+        if (cartItems.isEmpty()) {
+            _uiState.update { it.copy(errorMsg = "El carrito está vacío") }
             return
         }
 
@@ -102,10 +112,8 @@ class CheckoutViewModel(
             _uiState.update { it.copy(isSubmitting = true, errorMsg = null) }
 
             try {
-                // Generar número de orden
                 val orderNumber = generateOrderNumber()
 
-                // Crear BuyEntity
                 val buy = BuyEntity(
                     orderNumber = orderNumber,
                     buyDate = System.currentTimeMillis(),
@@ -122,11 +130,24 @@ class CheckoutViewModel(
                 val buyResult = buyRepository.insertBuy(buy)
 
                 if (buyResult.isSuccess) {
-                    val buyId = buyResult.getOrNull()!!
+                    val buyId = buyResult.getOrNull()
 
-                    // Crear DetailEntity por cada producto
+                    if (buyId == null) {
+                        _uiState.update {
+                            it.copy(
+                                isSubmitting = false,
+                                errorMsg = "Error al obtener ID de compra"
+                            )
+                        }
+                        return@launch
+                    }
+
+                    // Insertar detalles y actualizar stock
                     cartItems.forEach { (productId, product) ->
                         val quantity = quantities[productId] ?: 0
+
+                        if (quantity <= 0) return@forEach
+
                         val detail = DetailEntity(
                             buyId = buyId,
                             productId = productId,
@@ -134,11 +155,20 @@ class CheckoutViewModel(
                             unitPrice = product.price,
                             subtotal = product.price * quantity
                         )
-                        detailRepository.insertDetail(detail)
 
-                        // Actualizar stock
-                        val updatedProduct = product.copy(stock = product.stock - quantity)
-                        productRepository.updateProduct(updatedProduct)
+                        try {
+                            detailRepository.insertDetail(detail)
+
+                            // Actualizar stock
+                            val newStock = product.stock - quantity
+                            if (newStock >= 0) {
+                                val updatedProduct = product.copy(stock = newStock)
+                                productRepository.updateProduct(updatedProduct)
+                            }
+                        } catch (e: Exception) {
+                            // Log pero continuamos con otros productos
+                            println("Error al insertar detalle: ${e.message}")
+                        }
                     }
 
                     _uiState.update {
@@ -146,8 +176,8 @@ class CheckoutViewModel(
                             isSubmitting = false,
                             success = true,
                             orderNumber = orderNumber,
-                            finalIva = iva,
                             finalSubtotal = subtotal,
+                            finalIva = iva,
                             finalShipping = shipping,
                             finalTotal = total
                         )
@@ -156,7 +186,7 @@ class CheckoutViewModel(
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            errorMsg = "Error al crear la orden"
+                            errorMsg = buyResult.exceptionOrNull()?.message ?: "Error al crear la orden"
                         )
                     }
                 }
@@ -164,7 +194,7 @@ class CheckoutViewModel(
                 _uiState.update {
                     it.copy(
                         isSubmitting = false,
-                        errorMsg = "Error: ${e.message}"
+                        errorMsg = "Error crítico: ${e.message}"
                     )
                 }
             }
@@ -177,6 +207,6 @@ class CheckoutViewModel(
 
     private fun generateOrderNumber(): String {
         val timestamp = System.currentTimeMillis()
-        return "ORD-${timestamp.toString().takeLast(8)}"
+        return "LPX-${timestamp.toString().takeLast(8)}"
     }
 }

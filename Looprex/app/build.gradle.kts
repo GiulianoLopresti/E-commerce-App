@@ -59,24 +59,31 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
-    //Nuevas dependencias
+    // Navegación
     implementation("androidx.navigation:navigation-compose:2.9.5")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
+    // Corrutinas
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // Material Icons
     implementation("androidx.compose.material:material-icons-extended")
 
     //Room(sqlLite)
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
+
     //splash screen
     implementation("androidx.core:core-splashscreen:1.0.1")
 
     //compilador Room
     ksp("androidx.room:room-compiler:2.6.1")
+
     //cargar imagenes (en UI)
     implementation("io.coil-kt:coil-compose:2.7.0")
 
     //Data Store Preferencia
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+
+    // Location
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 }

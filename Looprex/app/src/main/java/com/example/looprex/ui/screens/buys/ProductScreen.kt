@@ -19,11 +19,16 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.looprex.R
 import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.ui.components.common.AddButton
+import com.example.looprex.ui.components.common.cards.CartBadge
 import com.example.looprex.ui.viewmodel.cart.CartViewModel
+import com.example.looprex.ui.viewmodel.product.ProductViewModel
+import com.example.looprex.utils.PriceFormatter
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProductScreen(
@@ -33,6 +38,9 @@ fun ProductScreen(
     onGetProduct: (Long) -> ProductEntity? // Función para obtener el producto
 ) {
     val product = remember(productId) { onGetProduct(productId) }
+    val cartState by cartViewModel.uiState.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     if (product == null) {
         Box(
@@ -46,12 +54,20 @@ fun ProductScreen(
 
     ProductContent(
         product = product,
+        cartItemCount = cartViewModel.getItemCount(),
         onBack = { navController.popBackStack() },
         onAddToCart = { quantity ->
             cartViewModel.addProduct(product, quantity)
-            navController.navigate("cart")
+            // Mostrar Snackbar en lugar de navegar
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    message = "Producto añadido al carrito",
+                    duration = SnackbarDuration.Short
+                )
+            }
         },
-        onGoToCart = { navController.navigate("cart") }
+        onGoToCart = { navController.navigate("cart") },
+        snackbarHostState = snackbarHostState
     )
 }
 
@@ -59,13 +75,27 @@ fun ProductScreen(
 @Composable
 private fun ProductContent(
     product: ProductEntity,
+    cartItemCount: Int,
     onBack: () -> Unit,
     onAddToCart: (Int) -> Unit,
-    onGoToCart: () -> Unit
+    onGoToCart: () -> Unit,
+    snackbarHostState: SnackbarHostState
 ) {
     var selectedQuantity by remember { mutableIntStateOf(1) }
 
     Scaffold(
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                snackbar = { data ->
+                    Snackbar(
+                        snackbarData = data,
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.background
+                    )
+                }
+            )
+        },
         topBar = {
             TopAppBar(
                 title = { },
@@ -79,12 +109,18 @@ private fun ProductContent(
                     }
                 },
                 actions = {
-                    //TODO animacion de añadido
-                    IconButton(onClick = onGoToCart) {
-                        Icon(
-                            imageVector = Icons.Outlined.ShoppingCart,
-                            contentDescription = "Carrito",
-                            tint = MaterialTheme.colorScheme.primary
+                    Box {
+                        IconButton(onClick = onGoToCart) {
+                            Icon(
+                                imageVector = Icons.Outlined.ShoppingCart,
+                                contentDescription = "Carrito",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        // Badge animado
+                        CartBadge(
+                            count = cartItemCount,
+                            modifier = Modifier.align(Alignment.TopEnd)
                         )
                     }
                 },
@@ -101,7 +137,6 @@ private fun ProductContent(
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
         ) {
-            //TODO; hay uan funcion de card para este caso, añadrla
             // Imagen del producto
             Box(
                 modifier = Modifier
@@ -124,13 +159,11 @@ private fun ProductContent(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Información del producto
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
             ) {
-                // Nombre y favorito
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -143,7 +176,6 @@ private fun ProductContent(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
-
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -159,7 +191,7 @@ private fun ProductContent(
 
                 // Precio
                 Text(
-                    text = "$${"%.0f".format(product.price)}",
+                    text = PriceFormatter.format(product.price),
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold

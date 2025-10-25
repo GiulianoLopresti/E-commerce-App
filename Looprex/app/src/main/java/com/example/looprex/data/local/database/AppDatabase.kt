@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
         ComunaEntity::class, AddressEntity::class, CategoryEntity::class, ProductEntity::class,
         BuyEntity::class, DetailEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -103,10 +103,20 @@ abstract class AppDatabase : RoomDatabase() {
             val vinaDelMarId = db.comunaDao().insert(ComunaEntity(name = "Viña del Mar", regionId = valpoRegionId))
 
             // ========== USERS ==========
+            val adminUserId = db.userDao().insert(
+                UserEntity(
+                    rut = "12345678-9", name = "Admin", lastName = "Sistema",
+                    email = "admin@looprex.cl", phone = "900000000", password = "Admin123!",
+                    profilePhoto = null,
+                    roleId = adminRoleId.toInt(), statusId = activeStatusId
+                )
+            )
+
             val clientUser1Id = db.userDao().insert(
                 UserEntity(
                     rut = "11111111-1", name = "Pablo", lastName = "Nuñez",
                     email = "user1@gmail.com", phone = "911111111", password = "User123!",
+                    profilePhoto = null,
                     roleId = clientRoleId.toInt(), statusId = activeStatusId
                 )
             )
@@ -114,6 +124,7 @@ abstract class AppDatabase : RoomDatabase() {
                 UserEntity(
                     rut = "22222222-2", name = "Juan", lastName = "Pérez",
                     email = "user2@gmail.com", phone = "922222222", password = "User123!",
+                    profilePhoto = null,
                     roleId = clientRoleId.toInt(), statusId = activeStatusId
                 )
             )
@@ -142,21 +153,24 @@ abstract class AppDatabase : RoomDatabase() {
                 ProductEntity(
                     stock = 15, productPhoto = null, name = "ASUS ROG Strix RTX 4090",
                     description = "Tarjeta gráfica de alto rendimiento con 24GB GDDR6X",
-                    price = 1899990.0, statusId = activeStatusId, categoryId = graphsCatId
+                    price = 1899990, // Int
+                    statusId = activeStatusId, categoryId = graphsCatId
                 )
             )
             val product2Id = db.productDao().insert(
                 ProductEntity(
-                stock = 30, productPhoto = null, name = "Ram DDR5 Corsair Vengeance",
+                    stock = 30, productPhoto = null, name = "Ram DDR5 Corsair Vengeance",
                     description = "Corsair Vengeance DDR5 32GB (2x16GB) 5600MHz",
-                    price = 129990.0, statusId = activeStatusId, categoryId = ramsCatId
+                    price = 129990, // Int
+                    statusId = activeStatusId, categoryId = ramsCatId
                 )
             )
             val product3Id = db.productDao().insert(
                 ProductEntity(
                     stock = 20, productPhoto = null, name = "AMD Ryzen 9 7950X",
                     description = "Procesador de 16 núcleos y 32 hilos a 5.7GHz",
-                    price = 599990.0, statusId = activeStatusId, categoryId = processorsCatId
+                    price = 599990, // Int
+                    statusId = activeStatusId, categoryId = processorsCatId
                 )
             )
 
@@ -164,7 +178,7 @@ abstract class AppDatabase : RoomDatabase() {
             val buy1Id = db.buyDao().insert(
                 BuyEntity(
                     orderNumber = "ORD-2025-001", buyDate = System.currentTimeMillis() - (86400000 * 5),
-                    subtotal = 1899990.0, iva = 361098.10, shipping = 5990.0, total = 2267078.10,
+                    subtotal = 1899990, iva = 361098, shipping = 5990, total = 2267078,
                     paymentMethod = "Tarjeta de Débito", statusId = completedStatusId,
                     addressId = address1Id, userId = clientUser1Id
                 )
@@ -172,7 +186,7 @@ abstract class AppDatabase : RoomDatabase() {
             val buy2Id = db.buyDao().insert(
                 BuyEntity(
                     orderNumber = "ORD-2025-002", buyDate = System.currentTimeMillis() - (86400000 * 2),
-                    subtotal = 289980.0, iva = 55096.20, shipping = 3990.0, total = 349066.20,
+                    subtotal = 289980, iva = 55096, shipping = 3990, total = 349066,
                     paymentMethod = "Transferencia", statusId = pendingStatusId,
                     addressId = address2Id, userId = clientUser2Id
                 )
@@ -182,19 +196,19 @@ abstract class AppDatabase : RoomDatabase() {
             db.detailDao().insert(
                 DetailEntity(
                     buyId = buy1Id, productId = product1Id, quantity = 1,
-                    unitPrice = 1899990.0, subtotal = 1899990.0,
+                    unitPrice = 1899990, subtotal = 1899990
                 )
             )
             db.detailDao().insert(
                 DetailEntity(
                     buyId = buy2Id, productId = product2Id, quantity = 1,
-                    unitPrice = 129990.0, subtotal = 129990.0
+                    unitPrice = 129990, subtotal = 129990
                 )
             )
             db.detailDao().insert(
                 DetailEntity(
                     buyId = buy2Id, productId = product3Id, quantity = 1,
-                    unitPrice = 159990.0, subtotal = 159990.0
+                    unitPrice = 159990, subtotal = 159990
                 )
             )
         }

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.example.looprex.R
 import com.example.looprex.ui.theme.LooprexTheme
 import com.example.looprex.data.local.model.product.ProductEntity
+import com.example.looprex.utils.PriceFormatter
 
 @Composable
 fun ProductGridItem(
@@ -66,7 +67,7 @@ fun ProductGridItem(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "$${product.price}",
+                text = PriceFormatter.format(product.price),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -173,7 +174,7 @@ private fun ProductGridItemPreview() {
         val sampleProduct = ProductEntity(
             productId = 1L,
             name = "ASUS Prime Radeon RX 9060 XT 16GB GDDR6 OC",
-            price = 559.59,
+            price = 559,
             description = "Una descripción de ejemplo para el producto que se muestra en la tarjeta.",
             stock = 50,
             productPhoto = null,
@@ -192,7 +193,7 @@ private fun CartItemCardPreview() {
         val sampleProduct = ProductEntity(
             productId = 1L,
             name = "ASUS Prime Radeon RX 9060 XT 16GB GDDR6 OC.",
-            price = 559.59,
+            price = 559,
             description = "Descripción de ejemplo para el producto dentro del carrito de compras.",
             stock = 10,
             productPhoto = null,

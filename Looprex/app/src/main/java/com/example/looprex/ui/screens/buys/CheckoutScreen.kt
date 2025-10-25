@@ -24,6 +24,7 @@ import com.example.looprex.ui.viewmodel.cart.CartViewModel
 import com.example.looprex.ui.viewmodel.checkout.CheckoutViewModel
 import com.example.looprex.data.local.model.address.AddressEntity
 import com.example.looprex.data.local.model.user.UserEntity
+import com.example.looprex.ui.components.state.LoadingOverlay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +43,7 @@ fun CheckoutScreen(
 
     LaunchedEffect(checkoutState.success) {
         if (checkoutState.success) {
-            navController.navigate("orderConfirmation/${checkoutState.orderNumber}") {
+            navController.navigate("detail/${checkoutState.orderNumber}") {
                 popUpTo("home") { inclusive = false }
             }
             checkoutViewModel.clearCheckoutResult()
@@ -75,96 +76,97 @@ fun CheckoutScreen(
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            // Detalles de facturación
-            Text(
-                text = "Detalles de facturación",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            // Sección de dirección
-            AddressSection(
-                address = checkoutState.address,
-                comuna = checkoutState.comuna?.name,
-                region = checkoutState.region?.name,
-                hasMissingData = checkoutState.missingData.contains("Dirección"),
-                onEdit = { navController.navigate("address") }
-            )
-
-            // Sección de datos personales
-            PersonalDataSection(
-                user = checkoutState.user,
-                hasMissingData = checkoutState.missingData.contains("RUT"),
-                onEdit = { navController.navigate("personalData") }
-            )
-
-            // Méodo de pago
-            PaymentMethodSelector(
-                selectedMethod = checkoutState.selectedPaymentMethod,
-                onMethodSelected = checkoutViewModel::selectPaymentMethod
-            )
-
-            // Resumen
-            CartSummary(
-                subtotal = cartState.subtotal,
-                iva = cartState.iva,
-                shipping = cartState.shipping,
-                total = cartState.total
-            )
-
-            // Mensaje de error
-            if (checkoutState.errorMsg != null) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
                 Text(
-                    text = checkoutState.errorMsg!!,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error
+                    text = "Detalles de facturación",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                AddressSection(
+                    address = checkoutState.address,
+                    comuna = checkoutState.comuna?.name,
+                    region = checkoutState.region?.name,
+                    hasMissingData = checkoutState.missingData.contains("Dirección"),
+                    onEdit = { navController.navigate("address") }
+                )
+
+                PersonalDataSection(
+                    user = checkoutState.user,
+                    hasMissingData = checkoutState.missingData.contains("RUT"),
+                    onEdit = { navController.navigate("personalData") }
+                )
+
+                PaymentMethodSelector(
+                    selectedMethod = checkoutState.selectedPaymentMethod,
+                    onMethodSelected = checkoutViewModel::selectPaymentMethod
+                )
+
+                CartSummary(
+                    subtotal = cartState.subtotal,
+                    iva = cartState.iva,
+                    shipping = cartState.shipping,
+                    total = cartState.total
+                )
+
+                if (checkoutState.errorMsg != null) {
+                    Text(
+                        text = checkoutState.errorMsg!!,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                if (checkoutState.missingData.isNotEmpty()) {
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.1f)
+                        ),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = "Completa los datos faltantes: ${checkoutState.missingData.joinToString(", ")}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                }
+
+                MainButton(
+                    text = "Realizar pedido",
+                    onClick = {
+                        checkoutViewModel.placeOrder(
+                            cartItems = cartState.items,
+                            quantities = cartState.quantities,
+                            subtotal = cartState.subtotal,
+                            iva = cartState.iva,
+                            shipping = cartState.shipping,
+                            total = cartState.total
+                        )
+                    },
+                    enabled = checkoutState.missingData.isEmpty() && !checkoutState.isSubmitting,
+                    isLoading = false
                 )
             }
 
-            // Advertencia si faltan datos
-            if (checkoutState.missingData.isNotEmpty()) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.1f)
-                    ),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = "Completa los datos faltantes: ${checkoutState.missingData.joinToString(", ")}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
-
-            // Botón realizar pedido
-            MainButton(
-                text = "Realizar pedido",
-                onClick = {
-                    checkoutViewModel.placeOrder(
-                        cartItems = cartState.items,
-                        quantities = cartState.quantities,
-                        subtotal = cartState.subtotal,
-                        iva = cartState.iva,
-                        shipping = cartState.shipping,
-                        total = cartState.total
-                    )
-                },
-                enabled = checkoutState.missingData.isEmpty() && !checkoutState.isSubmitting,
-                isLoading = checkoutState.isSubmitting
+            // Overlay de loading
+            LoadingOverlay(
+                isLoading = checkoutState.isSubmitting,
+                message = "Procesando tu pedido..."
             )
         }
     }
 }
+
 
 @Composable
 private fun AddressSection(

@@ -11,7 +11,7 @@ data class ProductEntity(
     val productPhoto: String? = null,
     val name: String,
     val description: String,
-    val price: Double,
+    val price: Int,
     val statusId: Long,
     val categoryId: Long
 )

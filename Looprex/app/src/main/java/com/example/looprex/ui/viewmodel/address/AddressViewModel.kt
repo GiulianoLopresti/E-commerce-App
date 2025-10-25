@@ -1,5 +1,6 @@
 package com.example.looprex.ui.viewmodel.address
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.looprex.data.local.model.address.AddressEntity
@@ -9,6 +10,7 @@ import com.example.looprex.data.repository.AddressRepository
 import com.example.looprex.data.repository.ComunaRepository
 import com.example.looprex.data.repository.RegionRepository
 import com.example.looprex.domain.validations.*
+import com.example.looprex.utils.LocationHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +33,7 @@ data class AddressUiState(
     val comunaError: String? = null,
 
     val isLoading: Boolean = true,
+    val isLoadingLocation: Boolean = false,
     val isSubmitting: Boolean = false,
     val canSubmit: Boolean = false,
     val success: Boolean = false,
@@ -94,6 +97,94 @@ class AddressViewModel(
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(isLoading = false, errorMsg = "Error: ${e.message}")
+                }
+            }
+        }
+    }
+
+    fun useCurrentLocation(context: Context) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingLocation = true, errorMsg = null) }
+
+            try {
+                val locationHelper = LocationHelper(context)
+
+                if (!locationHelper.hasLocationPermission()) {
+                    _uiState.update {
+                        it.copy(
+                            isLoadingLocation = false,
+                            errorMsg = "Necesitas activar los permisos de ubicación"
+                        )
+                    }
+                    return@launch
+                }
+
+                val location = locationHelper.getCurrentLocation()
+
+                if (location != null) {
+                    val addressFromGps = locationHelper.getAddressFromLocation(location)
+
+                    if (addressFromGps != null) {
+                        // Buscar región que coincida
+                        val matchedRegion = _uiState.value.regions.find {
+                            it.name.contains(addressFromGps.region, ignoreCase = true) ||
+                                    addressFromGps.region.contains(it.name, ignoreCase = true)
+                        }
+
+                        if (matchedRegion != null) {
+                            // Cargar comunas de esa región
+                            val comunas = comunaRepository.getComunasByRegion(matchedRegion.regionId)
+
+                            // Buscar comuna que coincida
+                            val matchedComuna = comunas.find {
+                                it.name.contains(addressFromGps.comuna, ignoreCase = true) ||
+                                        addressFromGps.comuna.contains(it.name, ignoreCase = true)
+                            }
+
+                            _uiState.update {
+                                it.copy(
+                                    street = addressFromGps.street,
+                                    number = addressFromGps.number,
+                                    selectedRegionId = matchedRegion.regionId,
+                                    selectedComunaId = matchedComuna?.comunaId,
+                                    comunas = comunas,
+                                    isLoadingLocation = false
+                                )
+                            }
+
+                            recomputeCanSubmit()
+                        } else {
+                            _uiState.update {
+                                it.copy(
+                                    street = addressFromGps.street,
+                                    number = addressFromGps.number,
+                                    isLoadingLocation = false,
+                                    errorMsg = "No se pudo identificar la región. Selecciónala manualmente."
+                                )
+                            }
+                        }
+                    } else {
+                        _uiState.update {
+                            it.copy(
+                                isLoadingLocation = false,
+                                errorMsg = "No se pudo obtener la dirección de la ubicación"
+                            )
+                        }
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            isLoadingLocation = false,
+                            errorMsg = "No se pudo obtener tu ubicación. Verifica que el GPS esté activado."
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingLocation = false,
+                        errorMsg = "Error al obtener ubicación: ${e.message}"
+                    )
                 }
             }
         }

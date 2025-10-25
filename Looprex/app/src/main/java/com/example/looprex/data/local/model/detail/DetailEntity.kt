@@ -10,6 +10,6 @@ data class DetailEntity(
     val buyId: Long,
     val productId: Long,
     val quantity: Int,
-    val unitPrice: Double,
-    val subtotal: Double,
+    val unitPrice: Int,
+    val subtotal: Int,
 )

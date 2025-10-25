@@ -1,6 +1,10 @@
 package com.example.looprex.ui.screens.personal
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -12,32 +16,60 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.example.looprex.storage.SessionManager
 import com.example.looprex.navigation.Routes
 import com.example.looprex.ui.components.navigation.AppBottomBar
 import com.example.looprex.ui.components.profile.ProfileMenuItem
 import com.example.looprex.ui.components.state.LoadingState
 import com.example.looprex.ui.viewmodel.profile.ProfileViewModel
+import kotlinx.coroutines.launch
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     navController: NavHostController,
     viewModel: ProfileViewModel,
+    sessionManager: SessionManager,
     userId: Long
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    // Estado para la foto
+    var photoUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingCaptureUri by remember { mutableStateOf<Uri?>(null) }
+
+    // Launcher para la cámara
+    val takePictureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success && pendingCaptureUri != null) {
+            photoUri = pendingCaptureUri
+            viewModel.updateProfilePhoto(userId, pendingCaptureUri.toString())
+        }
+        pendingCaptureUri = null
+    }
 
     LaunchedEffect(userId) {
         viewModel.loadUserData(userId)
     }
 
-    // Manejar logout
     LaunchedEffect(uiState.logoutRequested) {
         if (uiState.logoutRequested) {
+            sessionManager.clearSession()
             viewModel.clearLogoutRequest()
             navController.navigate(Routes.Login.path) {
                 popUpTo(0) { inclusive = true }
@@ -95,20 +127,64 @@ fun ProfileScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                // Avatar y nombre
+                // Avatar con foto de perfil
                 Box(
                     modifier = Modifier
-                        .size(100.dp)
+                        .size(120.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.secondary),
+                        .background(MaterialTheme.colorScheme.secondary)
+                        .clickable {
+                            // Crear archivo temporal para la foto
+                            val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+                            val storageDir = File(context.cacheDir, "images").apply {
+                                if (!exists()) mkdirs()
+                            }
+                            val photoFile = File(storageDir, "PROFILE_$timeStamp.jpg")
+                            val uri = FileProvider.getUriForFile(
+                                context,
+                                "${context.packageName}.fileprovider",
+                                photoFile
+                            )
+                            pendingCaptureUri = uri
+                            takePictureLauncher.launch(uri)
+                        },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = "Avatar",
-                        tint = MaterialTheme.colorScheme.background,
-                        modifier = Modifier.size(50.dp)
-                    )
+                    if (uiState.user?.profilePhoto != null) {
+                        AsyncImage(
+                            model = ImageRequest.Builder(context)
+                                .data(Uri.parse(uiState.user!!.profilePhoto))
+                                .crossfade(true)
+                                .build(),
+                            contentDescription = "Foto de perfil",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = "Avatar",
+                            tint = MaterialTheme.colorScheme.background,
+                            modifier = Modifier.size(60.dp)
+                        )
+                    }
+
+                    // Ícono de cámara superpuesto
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CameraAlt,
+                            contentDescription = "Cambiar foto",
+                            tint = MaterialTheme.colorScheme.background,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
 
                 Text(
@@ -120,7 +196,6 @@ fun ProfileScreen(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Opciones del menú
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -149,7 +224,6 @@ fun ProfileScreen(
                         onClick = { navController.navigate(Routes.Orders.path) }
                     )
 
-                    // Botón de cerrar sesión
                     var showLogoutDialog by remember { mutableStateOf(false) }
 
                     ProfileMenuItem(

@@ -1,6 +1,7 @@
 package com.example.looprex.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -10,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.looprex.data.local.database.AppDatabase
+import com.example.looprex.storage.SessionManager
 import com.example.looprex.data.repository.*
 import com.example.looprex.ui.screens.*
 import com.example.looprex.ui.screens.auth.LoginScreen
@@ -19,8 +21,11 @@ import com.example.looprex.ui.screens.buys.CheckoutScreen
 import com.example.looprex.ui.screens.buys.DetailScreen
 import com.example.looprex.ui.screens.buys.ProductScreen
 import com.example.looprex.ui.screens.personal.*
+//import com.example.looprex.ui.screens.admin.AdminScreen
 import com.example.looprex.ui.viewmodel.address.AddressViewModel
 import com.example.looprex.ui.viewmodel.address.AddressViewModelFactory
+import com.example.looprex.ui.viewmodel.admin.AdminViewModel
+import com.example.looprex.ui.viewmodel.admin.AdminViewModelFactory
 import com.example.looprex.ui.viewmodel.auth.AuthViewModel
 import com.example.looprex.ui.viewmodel.cart.CartViewModel
 import com.example.looprex.ui.viewmodel.cart.CartViewModelFactory
@@ -35,11 +40,16 @@ import com.example.looprex.ui.viewmodel.product.ProductViewModelFactory
 import com.example.looprex.ui.viewmodel.profile.*
 import com.example.looprex.ui.viewmodel.security.SecurityViewModel
 import com.example.looprex.ui.viewmodel.security.SecurityViewModelFactory
+//import com.example.looprex.ui.viewmodel.admin.AdminViewModel
+//import com.example.looprex.ui.viewmodel.admin.AdminViewModelFactory
 
 @Composable
 fun AppNavGraph(
     navController: NavHostController,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    sessionManager: SessionManager,
+    isLoggedIn: Boolean,
+    loggedUserId: Long?
 ) {
     val context = LocalContext.current.applicationContext
     val db = AppDatabase.getInstance(context)
@@ -54,8 +64,9 @@ fun AppNavGraph(
     val buyRepository = BuyRepository(db.buyDao())
     val detailRepository = DetailRepository(db.detailDao())
     val statusRepository = StatusRepository(db.statusDao())
+    val roleRepository = RoleRepository(db.roleDao())
 
-    // ViewModels existentes
+    // ViewModels
     val productViewModel: ProductViewModel = viewModel(
         factory = ProductViewModelFactory(productRepository, categoryRepository)
     )
@@ -76,7 +87,6 @@ fun AppNavGraph(
         )
     )
 
-    // ViewModels de Perfil
     val profileViewModel: ProfileViewModel = viewModel(
         factory = ProfileViewModelFactory(userRepository)
     )
@@ -106,9 +116,26 @@ fun AppNavGraph(
         )
     )
 
+    val adminViewModel: AdminViewModel = viewModel(
+        factory = AdminViewModelFactory(
+            productRepository,
+            categoryRepository,
+            userRepository,
+            buyRepository,
+            statusRepository
+        )
+    )
+
+    // Determinar ruta inicial
+    val startDestination = if (isLoggedIn) {
+        Routes.Home.path
+    } else {
+        Routes.Splash.path
+    }
+
     NavHost(
         navController = navController,
-        startDestination = Routes.Splash.path,
+        startDestination = startDestination,
         modifier = Modifier
     ) {
         // Splash
@@ -120,7 +147,8 @@ fun AppNavGraph(
         composable(Routes.Login.path) {
             LoginScreen(
                 vm = authViewModel,
-                onLoginSuccess = {
+                sessionManager = sessionManager,
+                onLoginSuccess = { userId ->
                     navController.navigate(Routes.Home.path) {
                         popUpTo(Routes.Login.path) { inclusive = true }
                     }
@@ -149,7 +177,7 @@ fun AppNavGraph(
         composable(Routes.Home.path) {
             HomeScreen(
                 navController = navController,
-                productViewModel = productViewModel
+                productViewModel = productViewModel,
             )
         }
 
@@ -183,7 +211,7 @@ fun AppNavGraph(
                 navController = navController,
                 cartViewModel = cartViewModel,
                 checkoutViewModel = checkoutViewModel,
-                userId = 1L // TODO: Usar el userId real del usuario logueado
+                userId = loggedUserId ?: 1L
             )
         }
 
@@ -201,14 +229,13 @@ fun AppNavGraph(
             )
         }
 
-        // ========== RUTAS DE PERFIL ==========
-
-        // Profile (Pantalla principal de perfil)
+        // Profile
         composable(Routes.Profile.path) {
             ProfileScreen(
                 navController = navController,
                 viewModel = profileViewModel,
-                userId = 1L // TODO: Usar el userId real del usuario logueado
+                sessionManager = sessionManager,
+                userId = loggedUserId ?: 1L
             )
         }
 
@@ -217,7 +244,7 @@ fun AppNavGraph(
             PersonalDataScreen(
                 navController = navController,
                 viewModel = personalDataViewModel,
-                userId = 1L // TODO: Usar el userId real del usuario logueado
+                userId = loggedUserId ?: 1L
             )
         }
 
@@ -226,7 +253,7 @@ fun AppNavGraph(
             AddressScreen(
                 navController = navController,
                 viewModel = addressViewModel,
-                userId = 1L // TODO: Usar el userId real del usuario logueado
+                userId = loggedUserId ?: 1L
             )
         }
 
@@ -235,7 +262,7 @@ fun AppNavGraph(
             SecurityScreen(
                 navController = navController,
                 viewModel = securityViewModel,
-                userId = 1L // TODO: Usar el userId real del usuario logueado
+                userId = loggedUserId ?: 1L
             )
         }
 
@@ -244,7 +271,16 @@ fun AppNavGraph(
             MyOrdersScreen(
                 navController = navController,
                 viewModel = myOrdersViewModel,
-                userId = 1L // TODO: Usar el userId real del usuario logueado
+                userId = loggedUserId ?: 1L
+            )
+        }
+
+
+        composable(Routes.Admin.path) {
+            // TODO: Verificar que el usuario sea admin
+            AdminScreen(
+                navController = navController,
+                viewModel = adminViewModel
             )
         }
     }

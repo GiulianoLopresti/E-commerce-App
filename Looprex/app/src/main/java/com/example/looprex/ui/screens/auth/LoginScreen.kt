@@ -4,6 +4,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.looprex.R
+import com.example.looprex.storage.SessionManager
 import com.example.looprex.ui.components.common.MainButton
 import com.example.looprex.ui.components.common.TextButtonRe
 import com.example.looprex.ui.components.common.inputs.EmailField
@@ -25,16 +30,52 @@ import com.example.looprex.ui.viewmodel.auth.AuthViewModel
 @Composable
 fun LoginScreen(
     vm: AuthViewModel,
-    onLoginSuccess: () -> Unit,
+    sessionManager: SessionManager,
+    onLoginSuccess: (Long) -> Unit,
     onGoRegister: () -> Unit
 ) {
 
     val state by vm.login.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    if (state.success) {                                     // Si login fue exitoso…
-        vm.clearLoginResult()                                // Limpia banderas
-        onLoginSuccess()                                     // Navega a Home
+    LaunchedEffect(state.success) {
+        if (state.success) {
+            val userId = state.userId ?: 1L
+            sessionManager.saveSession(userId)
+            vm.clearLoginResult()
+            onLoginSuccess(userId)
+        }
     }
+
+    LaunchedEffect(state.errorMsg) {
+        state.errorMsg?.let { error ->
+            snackbarHostState.showSnackbar(
+                message = error,
+                duration = SnackbarDuration.Short
+            )
+            vm.clearLoginError()
+        }
+    }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { paddingValues ->
+        LoginContent(
+            modifier = Modifier.padding(paddingValues),
+            email = state.email,
+            pass = state.pass,
+            emailError = state.emailError,
+            passError = state.passError,
+            canSubmit = state.canSubmit,
+            isSubmitting = state.isSubmitting,
+            onEmailChange = vm::onLoginEmailChange,
+            onPassChange = vm::onLoginPassChange,
+            onSubmit = vm::submitLogin,
+            onGoRegister = onGoRegister
+        )
+    }
+
 
     LoginContent(
         email = state.email,                                 // Valor de email
@@ -43,7 +84,6 @@ fun LoginScreen(
         passError = state.passError,                         // (Opcional) error de pass en login
         canSubmit = state.canSubmit,                         // Habilitar botón
         isSubmitting = state.isSubmitting,                   // Loading
-        errorMsg = state.errorMsg,                           // Error global
         onEmailChange = vm::onLoginEmailChange,              // Handler email
         onPassChange = vm::onLoginPassChange,                // Handler pass
         onSubmit = vm::submitLogin,                          // Acción enviar
@@ -53,14 +93,13 @@ fun LoginScreen(
 
 @Composable
 private fun LoginContent(
-
+    modifier: Modifier = Modifier,
     email: String,                                           // Campo email
     pass: String,                                            // Campo contraseña
     emailError: String?,                                     // Error de email
     passError: String?,                                      // Error de password (opcional)
     canSubmit: Boolean,                                      // Habilitar botón
     isSubmitting: Boolean,                                   // Flag loading
-    errorMsg: String?,                                       // Error global (credenciales)
     onEmailChange: (String) -> Unit,                         // Handler cambio email
     onPassChange: (String) -> Unit,                          // Handler cambio password
     onSubmit: () -> Unit,                                    // Acción enviar
@@ -69,7 +108,7 @@ private fun LoginContent(
 ) {
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(24.dp)
@@ -128,16 +167,6 @@ private fun LoginContent(
                 errorText = passError
             )
 
-            // Mensaje de error global (credenciales incorrectas)
-            if (errorMsg != null) {
-                Text(
-                    text = errorMsg,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-            }
-
             Spacer(modifier = Modifier.height(100.dp))
 
             // Botón Iniciar Sesión
@@ -167,13 +196,6 @@ private fun LoginContent(
                     onClick = onGoRegister
                 )
             }
-            if (errorMsg != null) {
-                Text(
-                    text = errorMsg,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
         }
     }
 }
@@ -189,7 +211,6 @@ fun LoginScreenPreview() {
             passError = null,
             canSubmit = true,
             isSubmitting = false,
-            errorMsg = null,
             onEmailChange = {},
             onPassChange = {},
             onSubmit = {},

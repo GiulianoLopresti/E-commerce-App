@@ -14,6 +14,7 @@ data class UserEntity(
     val phone: String,
     val email: String,
     val password: String,
+    val profilePhoto: String? = null,
     val roleId: Int,
     val statusId: Long
 )

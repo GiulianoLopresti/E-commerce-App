@@ -88,6 +88,20 @@ class UserRepository(
         }
     }
 
+    suspend fun updateProfilePhoto(userId: Long, photoUri: String): Result<Unit> {
+        return try {
+            val user = userDao.getById(userId)
+            if (user == null) {
+                return Result.failure(IllegalArgumentException("Usuario no encontrado"))
+            }
+            val updatedUser = user.copy(profilePhoto = photoUri)
+            userDao.update(updatedUser)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     suspend fun updateUserEmail(
         userId: Long,
         newEmail: String,

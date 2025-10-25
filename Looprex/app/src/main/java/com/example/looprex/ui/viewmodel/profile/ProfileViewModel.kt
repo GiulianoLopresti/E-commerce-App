@@ -13,15 +13,16 @@ data class ProfileUiState(
     val user: UserEntity? = null,
     val isLoading: Boolean = true,
     val error: String? = null,
-    val logoutRequested: Boolean = false
+    val logoutRequested: Boolean = false,
+    val photoUpdateSuccess: Boolean = false
 )
 
 class ProfileViewModel(
     private val userRepository: UserRepository
 ): ViewModel() {
 
-    private val _uiState = MutableStateFlow(ProfileUiState())//viewModel
-    val uiState: StateFlow<ProfileUiState> = _uiState//ui
+    private val _uiState = MutableStateFlow(ProfileUiState())
+    val uiState: StateFlow<ProfileUiState> = _uiState
 
     fun loadUserData(userId: Long) {
         viewModelScope.launch {
@@ -46,19 +47,41 @@ class ProfileViewModel(
         }
     }
 
+    // Actualizar foto de perfil
+    fun updateProfilePhoto(userId: Long, photoUri: String) {
+        viewModelScope.launch {
+            try {
+                val result = userRepository.updateProfilePhoto(userId, photoUri)
+                if (result.isSuccess) {
+                    // Recargar usuario
+                    loadUserData(userId)
+                    _uiState.update { it.copy(photoUpdateSuccess = true) }
+                } else {
+                    _uiState.update {
+                        it.copy(error = "Error al actualizar foto: ${result.exceptionOrNull()?.message}")
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(error = "Error: ${e.message}")
+                }
+            }
+        }
+    }
+
+    fun clearPhotoUpdateSuccess() {
+        _uiState.update { it.copy(photoUpdateSuccess = false) }
+    }
+
     fun logout() {
         _uiState.update {
-            it.copy(
-                logoutRequested = true
-            )
+            it.copy(logoutRequested = true)
         }
     }
 
     fun clearLogoutRequest(){
         _uiState.update {
-            it.copy(
-                logoutRequested = false
-            )
+            it.copy(logoutRequested = false)
         }
     }
 }

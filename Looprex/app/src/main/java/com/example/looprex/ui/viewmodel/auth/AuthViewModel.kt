@@ -23,7 +23,8 @@ data class LoginUiState(
     val isSubmitting: Boolean = false,
     val canSubmit: Boolean = false,
     val success: Boolean = false,
-    val errorMsg: String? = null
+    val errorMsg: String? = null,
+    val userId: Long? = null
 )
 
 data class RegisterUiState(
@@ -88,10 +89,19 @@ class AuthViewModel(
 
             _login.update {
                 if (result.isSuccess) {
-                    it.copy(isSubmitting = false, success = true, errorMsg = null)
+                    val user = result.getOrNull()
+                    it.copy(
+                        isSubmitting = false,
+                        success = true,
+                        errorMsg = null,
+                        userId = user?.userId
+                    )
                 } else {
-                    it.copy(isSubmitting = false, success = false,
-                        errorMsg = result.exceptionOrNull()?.message ?: "Error de autenticación")
+                    it.copy(
+                        isSubmitting = false,
+                        success = false,
+                        errorMsg = result.exceptionOrNull()?.message ?: "Error de autenticación"
+                    )
                 }
             }
         }
@@ -99,6 +109,10 @@ class AuthViewModel(
 
     fun clearLoginResult() {
         _login.update { it.copy(success = false, errorMsg = null) }
+    }
+
+    fun clearLoginError() {
+        _login.update { it.copy(errorMsg = null) }
     }
 
     //==========Register=========//

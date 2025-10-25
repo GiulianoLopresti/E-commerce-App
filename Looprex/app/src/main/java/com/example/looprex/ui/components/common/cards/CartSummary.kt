@@ -7,13 +7,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.looprex.utils.PriceFormatter
 
 @Composable
 fun CartSummary(
-    subtotal: Double,
-    iva: Double,
-    shipping: Double,
-    total: Double,
+    subtotal: Int,
+    iva: Int,
+    shipping: Int,
+    total: Int,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -25,7 +26,7 @@ fun CartSummary(
         SummaryRow(
             label = "Envío",
             value = shipping,
-            showFree = shipping == 0.0
+            showFree = shipping == 0
         )
 
         HorizontalDivider(
@@ -44,7 +45,7 @@ fun CartSummary(
 @Composable
 private fun SummaryRow(
     label: String,
-    value: Double,
+    value: Int,
     isTotal: Boolean = false,
     showFree: Boolean = false
 ) {
@@ -63,13 +64,13 @@ private fun SummaryRow(
 
         if (showFree) {
             Text(
-                text = "Free",
+                text = "Gratis",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.secondary
             )
         } else {
             Text(
-                text = "$${"%.0f".format(value)}",
+                text = PriceFormatter.format(value),
                 style = if (isTotal) MaterialTheme.typography.titleLarge
                 else MaterialTheme.typography.bodyLarge,
                 fontWeight = if (isTotal) FontWeight.Bold else FontWeight.Normal,

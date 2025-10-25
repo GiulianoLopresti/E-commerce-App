@@ -15,12 +15,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.looprex.R
 import com.example.looprex.data.local.model.buy.BuyEntity // La entidad de Compra
 import com.example.looprex.data.local.model.product.ProductEntity // La entidad de Producto
-import com.example.looprex.ui.theme.LooprexTheme
+import com.example.looprex.utils.PriceFormatter
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -98,7 +97,7 @@ fun OrderItemCard(
                 OrderDetailRow(label = "N° de compra:", value = buy.orderNumber)
                 OrderDetailRow(label = "Fecha:", value = formattedDate)
                 OrderDetailRow(label = "Producto:", value = firstProduct.name, maxLines = 2)
-                OrderDetailRow(label = "Total:", value = "$${String.format("%,.2f", buy.total)}", isHighlight = true)
+                OrderDetailRow(label = "Total:", value = PriceFormatter.format(buy.total), isHighlight = true)
                 OrderDetailRow(label = "Productos:", value = productCount.toString())
             }
         }
@@ -121,54 +120,5 @@ private fun OrderDetailRow(label: String, value: String, maxLines: Int = 1, isHi
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis
         )
-    }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFF0F0F0)
-@Composable
-private fun OrderItemCardPreview() {
-    LooprexTheme {
-        val sampleBuy = BuyEntity(
-            buyId = 54321L,
-            orderNumber = "LPX-102938",
-            buyDate = System.currentTimeMillis(),
-            subtotal = 1050.50,
-            iva = 200.25,
-            shipping = 0.0,
-            total = 1250.75,
-            paymentMethod = "Tarjeta de Crédito",
-            statusId = 1L,
-            addressId = 1L,
-            userId = 1L
-        )
-
-        val sampleProduct = ProductEntity(
-            productId = 1L,
-            name = "ASUS Prime Radeon RX 9060 XT 16GB GDDR6 OC.",
-            price = 559.59,
-            description = "Descripción de ejemplo.",
-            stock = 10,
-            productPhoto = null,
-            statusId = 1L,
-            categoryId = 2L
-        )
-
-        val statusString = when(sampleBuy.statusId) {
-            1L -> "Pendiente"
-            2L -> "Completado"
-            3L -> "Cancelado"
-            else -> "Desconocido"
-        }
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            OrderItemCard(
-                buy = sampleBuy,
-                statusString = statusString,
-                firstProduct = sampleProduct,
-                productCount = 3,
-            )
-        }
     }
 }

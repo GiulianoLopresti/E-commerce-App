@@ -16,4 +16,5 @@ sealed class Routes(val path: String){
     object Products: Routes("products")
     object ProductDetail: Routes("product")
     object Splash: Routes("splash")
+    object Admin: Routes("admin")
 }
