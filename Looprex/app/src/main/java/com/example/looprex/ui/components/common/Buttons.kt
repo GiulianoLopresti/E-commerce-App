@@ -43,7 +43,7 @@ fun CategoryButton(
             .then(
                 if (isSelected) Modifier.border(
                     width = 1.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.secondary,
                     shape = RoundedCornerShape(16.dp)
                 ) else Modifier
             )
@@ -57,7 +57,9 @@ fun CategoryButton(
     ) {
         Text(
             text= text,
-            style = MaterialTheme.typography.labelSmall
+            style = MaterialTheme.typography.labelSmall,
+            color = if (isSelected) MaterialTheme.colorScheme.secondary
+            else MaterialTheme.colorScheme.primary
         )
     }
 }
@@ -135,36 +137,6 @@ fun MainButton(
     }
 }
 
-@Composable
-fun IconButtonRe(
-    text: String?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    icon: ImageVector,
-    isSelected: Boolean
-) {
-    Column(
-        modifier = modifier
-            .clickable(onClick = onClick)
-            .padding(vertical = 5.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-
-            val iconColor = if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
-            Icon(
-                imageVector = icon,
-                contentDescription = text,
-                tint = iconColor
-            )
-            if (text != null) {
-                val textColor = if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = textColor
-                )
-            }
-    }
-}
 
 @Composable
 fun TextButtonRe(
@@ -195,7 +167,6 @@ private fun ButtonsPreview() {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            IconButtonRe(text = "Inicio", onClick = {}, icon = Icons.Default.AccessAlarm, isSelected = false)
             TextButtonRe(modifier = Modifier, text = "Iniciar Sesión", onClick = {})
             MainButton(modifier = Modifier, text = "Iniciar Sesión", onClick = {})
             AddButton(modifier = Modifier, text = "Añadir al carro", onClick = {})

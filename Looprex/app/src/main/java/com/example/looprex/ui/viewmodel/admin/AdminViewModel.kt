@@ -2,6 +2,7 @@ package com.example.looprex.ui.viewmodel.admin
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.looprex.data.local.database.AppDatabase
 import com.example.looprex.data.local.model.buy.BuyEntity
 import com.example.looprex.data.local.model.category.CategoryEntity
 import com.example.looprex.data.local.model.product.ProductEntity
@@ -116,9 +117,24 @@ class AdminViewModel(
             try {
                 val order = buyRepository.getBuyById(orderId)
                 if (order != null) {
+                    val oldStatusId = order.statusId
                     val updatedOrder = order.copy(statusId = newStatusId)
                     val result = buyRepository.updateBuy(updatedOrder)
+
                     if (result.isSuccess) {
+                        if (newStatusId == 5L) {
+                            val details = com.example.looprex.data.repository.DetailRepository(
+                                AppDatabase.getInstance(android.app.Application()).detailDao()
+                            ).getDetailsByBuy(orderId)
+
+                            details.forEach { detail ->
+                                val product = productRepository.getProductById(detail.productId)
+                                product?.let {
+                                    val updatedProduct = it.copy(stock = it.stock + detail.quantity)
+                                    productRepository.updateProduct(updatedProduct)
+                                }
+                            }
+                        }
                         loadAllData()
                         _uiState.update { it.copy(successMessage = "Estado actualizado") }
                     }

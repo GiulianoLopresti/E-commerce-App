@@ -11,6 +11,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
@@ -32,7 +34,6 @@ import com.example.looprex.ui.components.common.inputs.PasswordField
 import com.example.looprex.ui.theme.LooprexTheme
 import com.example.looprex.ui.viewmodel.auth.AuthViewModel
 
-// El 'Stateful Composable' que conecta el ViewModel. No cambia.
 @Composable
 fun RegisterScreen(
     vm: AuthViewModel,
@@ -40,16 +41,17 @@ fun RegisterScreen(
     onGoLogin: () -> Unit
 ) {
     val state by vm.register.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    // Manejo de la navegación post-registro
-    LaunchedEffect(state.success) {
-        if (state.success) {
-            vm.clearRegisterResult()
-            onRegisterSuccess()
+    LaunchedEffect(state.errorMsg) {
+        state.errorMsg?.let { error ->
+            snackbarHostState.showSnackbar(
+                message = error,
+                duration = SnackbarDuration.Short
+            )
         }
     }
 
-    // Llama al 'Stateless Composable' que dibuja la UI
     RegisterContent(
         name = state.name,
         lastName = state.lastName,
@@ -79,6 +81,7 @@ fun RegisterScreen(
 // El 'Stateless Composable' que se encarga solo de la UI.
 @Composable
 private fun RegisterContent(
+    modifier: Modifier = Modifier,
     name: String,
     lastName: String,
     email: String,
@@ -107,7 +110,7 @@ private fun RegisterContent(
     var showConfirm by remember { mutableStateOf(false) }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {

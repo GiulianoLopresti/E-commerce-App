@@ -60,7 +60,8 @@ fun LoginScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         LoginContent(
             modifier = Modifier.padding(paddingValues),
@@ -77,19 +78,6 @@ fun LoginScreen(
         )
     }
 
-
-    LoginContent(
-        email = state.email,                                 // Valor de email
-        pass = state.pass,                                   // Valor de password
-        emailError = state.emailError,                       // Error de email
-        passError = state.passError,                         // (Opcional) error de pass en login
-        canSubmit = state.canSubmit,                         // Habilitar botón
-        isSubmitting = state.isSubmitting,                   // Loading
-        onEmailChange = vm::onLoginEmailChange,              // Handler email
-        onPassChange = vm::onLoginPassChange,                // Handler pass
-        onSubmit = vm::submitLogin,                          // Acción enviar
-        onGoRegister = onGoRegister
-    )
 }
 
 @Composable

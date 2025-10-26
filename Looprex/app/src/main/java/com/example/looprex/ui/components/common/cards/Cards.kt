@@ -7,6 +7,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,14 +84,18 @@ fun ProductGridItem(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CartItemCard(
-    product: ProductEntity
+    product: ProductEntity,
+    quantity: Int,
+    onQuantityChange: (Int) -> Unit,
+    onRemove: () -> Unit
 ) {
+    var expanded by remember { mutableStateOf(false) }
+
     Card(
-        modifier = Modifier
-            .fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = MaterialTheme.colorScheme.tertiary
         )
     ) {
         Row(
@@ -98,9 +106,9 @@ fun CartItemCard(
                 painter = painterResource(id = R.drawable.hardware),
                 contentDescription = product.name,
                 modifier = Modifier
-                    .size(150.dp)
+                    .size(100.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(color = MaterialTheme.colorScheme.primary),
+                    .background(MaterialTheme.colorScheme.primary),
                 contentScale = ContentScale.Crop
             )
 
@@ -113,39 +121,61 @@ fun CartItemCard(
                     text = product.name,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 4,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "$${product.price}",
+                    text = PriceFormatter.format(product.price),
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Box(modifier = Modifier.width(100.dp)) {
+                ExposedDropdownMenuBox(
+                    expanded = expanded,
+                    onExpandedChange = { expanded = it }
+                ) {
                     TextField(
-                        value = "1 u.",
+                        value = "$quantity u.",
                         onValueChange = {},
                         readOnly = true,
                         modifier = Modifier
-                            .height(48.dp),
+                            .width(100.dp)
+                            .height(48.dp)
+                            .menuAnchor(),
                         textStyle = MaterialTheme.typography.bodyMedium.copy(
                             color = MaterialTheme.colorScheme.onSurface
                         ),
                         colors = TextFieldDefaults.colors(
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.background,
+                            focusedContainerColor = MaterialTheme.colorScheme.background,
                             unfocusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                            focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                            disabledIndicatorColor = MaterialTheme.colorScheme.primary
+                            focusedIndicatorColor = MaterialTheme.colorScheme.primary
                         ),
                         shape = RoundedCornerShape(5.dp),
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                        }
                     )
+
+                    ExposedDropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+                        (1..product.stock).forEach { qty ->
+                            DropdownMenuItem(
+                                text = { Text("$qty u.") },
+                                onClick = {
+                                    onQuantityChange(qty)
+                                    expanded = false
+                                }
+                            )
+                        }
+                    }
                 }
             }
 
@@ -155,53 +185,14 @@ fun CartItemCard(
                 horizontalAlignment = Alignment.End
             ) {
                 Spacer(modifier = Modifier.weight(1f))
-                IconButton(onClick = { }) {
+                IconButton(onClick = onRemove) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = "Eliminar",
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
             }
         }
-    }
-}
-@Preview(showBackground = true, widthDp = 200)
-@Composable
-private fun ProductGridItemPreview() {
-    LooprexTheme {
-
-        val sampleProduct = ProductEntity(
-            productId = 1L,
-            name = "ASUS Prime Radeon RX 9060 XT 16GB GDDR6 OC",
-            price = 559,
-            description = "Una descripción de ejemplo para el producto que se muestra en la tarjeta.",
-            stock = 50,
-            productPhoto = null,
-            statusId = 1L,
-            categoryId = 2L
-        )
-        ProductGridItem(product = sampleProduct, onProductClick = {})
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun CartItemCardPreview() {
-    LooprexTheme {
-
-        val sampleProduct = ProductEntity(
-            productId = 1L,
-            name = "ASUS Prime Radeon RX 9060 XT 16GB GDDR6 OC.",
-            price = 559,
-            description = "Descripción de ejemplo para el producto dentro del carrito de compras.",
-            stock = 10,
-            productPhoto = null,
-            statusId = 1L,
-            categoryId = 2L
-        )
-        CartItemCard(
-            product = sampleProduct
-        )
     }
 }

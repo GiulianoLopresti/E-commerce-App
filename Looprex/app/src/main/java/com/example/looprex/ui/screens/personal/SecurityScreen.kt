@@ -48,6 +48,13 @@ fun SecurityScreen(
         }
     }
 
+    LaunchedEffect(uiState.errorMsg) {
+        uiState.errorMsg?.let { error ->
+            snackbarHostState.showSnackbar(error)
+            viewModel.clearSuccess()
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(

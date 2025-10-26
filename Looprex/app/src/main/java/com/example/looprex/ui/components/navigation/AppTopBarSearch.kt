@@ -4,9 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
@@ -22,6 +24,7 @@ import com.example.looprex.ui.theme.LooprexTheme
 fun AppTopBarSearch(
     query: String,
     onQueryChange: (String) -> Unit,
+    onClearQuery: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.padding(horizontal = 24.dp, vertical = 10.dp)) {
@@ -45,6 +48,18 @@ fun AppTopBarSearch(
                     tint = MaterialTheme.colorScheme.primary
                 )
             },
+            trailingIcon = if (query.isNotEmpty()) {
+                {
+                    IconButton(onClick = onClearQuery) {
+                        Icon(
+                            imageVector = Icons.Default.Clear,
+                            contentDescription = "Limpiar búsqueda",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            } else null,
+
             colors = SearchBarDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.tertiary,
                 inputFieldColors = SearchBarDefaults.inputFieldColors(

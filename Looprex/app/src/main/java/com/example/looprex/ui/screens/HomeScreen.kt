@@ -83,7 +83,8 @@ private fun HomeContent(
         topBar = {
             AppTopBarSearch(
                 query = searchQuery,
-                onQueryChange = onSearchQueryChange
+                onQueryChange = onSearchQueryChange,
+                onClearQuery = { onSearchQueryChange("") }
             )
         },
         bottomBar = {

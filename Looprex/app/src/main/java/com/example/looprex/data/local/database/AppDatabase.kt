@@ -89,7 +89,7 @@ abstract class AppDatabase : RoomDatabase() {
 
             // ========== STATUSES ==========
             val activeStatusId = db.statusDao().insert(StatusEntity(name = "Activo"))
-            val inactiveStatusId = db.statusDao().insert(StatusEntity(name = "En envío"))
+            val shippedStatusId = db.statusDao().insert(StatusEntity(name = "En envío"))
             val pendingStatusId = db.statusDao().insert(StatusEntity(name = "Pendiente"))
             val completedStatusId = db.statusDao().insert(StatusEntity(name = "Completado"))
             val cancelledStatusId = db.statusDao().insert(StatusEntity(name = "Cancelado"))

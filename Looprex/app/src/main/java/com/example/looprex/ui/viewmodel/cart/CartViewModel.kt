@@ -28,9 +28,15 @@ class CartViewModel : ViewModel() {
         val currentQuantities = _uiState.value.quantities.toMutableMap()
 
         if (currentItems.containsKey(product.productId)) {
-            currentQuantities[product.productId] =
-                (currentQuantities[product.productId] ?: 0) + quantity
+            val newQuantity = (currentQuantities[product.productId] ?: 0) + quantity
+            if (newQuantity > product.stock) {
+                return
+            }
+            currentQuantities[product.productId] = newQuantity
         } else {
+            if (quantity > product.stock) {
+                return
+            }
             currentItems[product.productId] = product
             currentQuantities[product.productId] = quantity
         }
