@@ -23,9 +23,27 @@ class ProductRepository(
         return productDao.searchByName(query)
     }
 
+    suspend fun insertProduct(product: ProductEntity): Result<Long> {
+        return try {
+            val id = productDao.insert(product)
+            Result.success(id)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     suspend fun updateProduct(product: ProductEntity): Result<Unit> {
         return try {
             productDao.update(product)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteProduct(product: ProductEntity): Result<Unit> {
+        return try {
+            productDao.delete(product)
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)

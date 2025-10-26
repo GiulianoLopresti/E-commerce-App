@@ -18,4 +18,31 @@ class ComunaRepository(
     suspend fun getComunasByRegion(regionId: Long): List<ComunaEntity> {
         return comunaDao.getByRegion(regionId)
     }
+
+    suspend fun insertComuna(comuna: ComunaEntity): Result<Long> {
+        return try {
+            val id = comunaDao.insert(comuna)
+            Result.success(id)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateComuna(comuna: ComunaEntity): Result<Unit> {
+        return try {
+            comunaDao.update(comuna)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteComuna(comuna: ComunaEntity): Result<Unit> {
+        return try {
+            comunaDao.delete(comuna)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

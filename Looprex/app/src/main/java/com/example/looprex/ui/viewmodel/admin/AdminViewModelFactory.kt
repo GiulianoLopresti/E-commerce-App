@@ -9,7 +9,11 @@ class AdminViewModelFactory(
     private val categoryRepository: CategoryRepository,
     private val userRepository: UserRepository,
     private val buyRepository: BuyRepository,
-    private val statusRepository: StatusRepository
+    private val statusRepository: StatusRepository,
+    private val regionRepository: RegionRepository,
+    private val comunaRepository: ComunaRepository,
+    private val addressRepository: AddressRepository,
+    private val detailRepository: DetailRepository
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -20,7 +24,11 @@ class AdminViewModelFactory(
                 categoryRepository,
                 userRepository,
                 buyRepository,
-                statusRepository
+                statusRepository,
+                regionRepository,
+                comunaRepository,
+                addressRepository,
+                detailRepository
             ) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

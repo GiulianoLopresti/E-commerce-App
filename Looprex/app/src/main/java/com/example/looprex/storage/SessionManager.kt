@@ -17,7 +17,6 @@ class SessionManager(private val context: Context) {
         private val USER_ID_KEY = longPreferencesKey("user_id")
     }
 
-    // Guardar sesión
     suspend fun saveSession(userId: Long) {
         context.sessionDataStore.edit { prefs ->
             prefs[IS_LOGGED_IN_KEY] = true
@@ -25,18 +24,15 @@ class SessionManager(private val context: Context) {
         }
     }
 
-    // Limpiar sesión (logout)
     suspend fun clearSession() {
         context.sessionDataStore.edit { prefs ->
             prefs.clear()
         }
     }
 
-    // Observar si hay sesión activa
     val isLoggedIn: Flow<Boolean> = context.sessionDataStore.data
         .map { prefs -> prefs[IS_LOGGED_IN_KEY] ?: false }
 
-    // Obtener ID del usuario logueado
     val userId: Flow<Long?> = context.sessionDataStore.data
         .map { prefs -> prefs[USER_ID_KEY] }
 }

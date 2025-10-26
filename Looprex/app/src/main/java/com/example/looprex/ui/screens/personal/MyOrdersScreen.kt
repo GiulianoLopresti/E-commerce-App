@@ -13,7 +13,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.example.looprex.ui.components.common.cards.OrderItemCard
+import com.example.looprex.ui.components.common.cards.OrderItemCardDetailed
 import com.example.looprex.ui.components.state.LoadingState
 import com.example.looprex.ui.viewmodel.myOrders.MyOrdersViewModel
 
@@ -118,12 +118,10 @@ fun MyOrdersScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(uiState.orders) { orderItem ->
-                        val firstProductInOrder = orderItem.products.firstOrNull()?.product
-                        OrderItemCard(
+                        OrderItemCardDetailed(
                             buy = orderItem.buy,
                             statusString = orderItem.status.name,
-                            firstProduct = firstProductInOrder!!,
-                            productCount = orderItem.totalProducts
+                            products = orderItem.products // 👈 PASA TODOS LOS PRODUCTOS
                         )
                     }
                 }

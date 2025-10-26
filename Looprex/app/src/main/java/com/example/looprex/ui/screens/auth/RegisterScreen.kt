@@ -10,8 +10,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -52,6 +55,16 @@ fun RegisterScreen(
         }
     }
 
+    LaunchedEffect(state.success) {
+        if (state.success) {
+            snackbarHostState.showSnackbar(
+                message = "Usuario creado exitosamente.",
+                duration = SnackbarDuration.Short
+            )
+            onRegisterSuccess()
+        }
+    }
+
     RegisterContent(
         name = state.name,
         lastName = state.lastName,
@@ -75,7 +88,8 @@ fun RegisterScreen(
         onPassChange = vm::onRegisterPassChange,
         onConfirmChange = vm::onConfirmChange,
         onSubmit = vm::submitRegister,
-        onGoLogin = onGoLogin
+        onGoLogin = onGoLogin,
+        snackbarHostState = snackbarHostState
     )
 }
 // El 'Stateless Composable' que se encarga solo de la UI.
@@ -104,7 +118,8 @@ private fun RegisterContent(
     onPassChange: (String) -> Unit,
     onConfirmChange: (String) -> Unit,
     onSubmit: () -> Unit,
-    onGoLogin: () -> Unit
+    onGoLogin: () -> Unit,
+    snackbarHostState: SnackbarHostState
 ) {
     var showPass by remember { mutableStateOf(false) }
     var showConfirm by remember { mutableStateOf(false) }
@@ -113,11 +128,15 @@ private fun RegisterContent(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-    ) {
-        Spacer(modifier = Modifier.height(16.dp))
-
+    )
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { paddingValues ->
         Column(
             modifier = Modifier
+                .padding(paddingValues)
                 .fillMaxSize()
                 .padding(horizontal = 24.dp)
         ) {
@@ -259,7 +278,8 @@ fun RegisterScreenPreview() {
             lastNameError = null, emailError = null, phoneError = null,
             passError = null, confirmError = null, canSubmit = false, isSubmitting = false,
             errorMsg = null, onNameChange = {}, onLastNameChange = {}, onEmailChange = {},
-            onPhoneChange = {}, onPassChange = {}, onConfirmChange = {}, onSubmit = {}, onGoLogin = {}
+            onPhoneChange = {}, onPassChange = {}, onConfirmChange = {}, onSubmit = {}, onGoLogin = {},
+            snackbarHostState = remember { SnackbarHostState() }
         )
     }
 }

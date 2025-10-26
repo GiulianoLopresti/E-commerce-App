@@ -182,15 +182,6 @@ fun SecurityScreen(
                         isLoading = uiState.isSubmittingEmail
                     )
                 }
-
-                // Mensaje de error general
-                if (uiState.errorMsg != null) {
-                    Text(
-                        text = uiState.errorMsg!!,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
             }
         }
     }

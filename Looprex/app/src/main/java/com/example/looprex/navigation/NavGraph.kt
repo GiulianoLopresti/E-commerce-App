@@ -14,6 +14,7 @@ import com.example.looprex.data.local.database.AppDatabase
 import com.example.looprex.storage.SessionManager
 import com.example.looprex.data.repository.*
 import com.example.looprex.ui.screens.*
+import com.example.looprex.ui.screens.admin.*
 import com.example.looprex.ui.screens.auth.LoginScreen
 import com.example.looprex.ui.screens.auth.RegisterScreen
 import com.example.looprex.ui.screens.buys.CartScreen
@@ -21,7 +22,6 @@ import com.example.looprex.ui.screens.buys.CheckoutScreen
 import com.example.looprex.ui.screens.buys.DetailScreen
 import com.example.looprex.ui.screens.buys.ProductScreen
 import com.example.looprex.ui.screens.personal.*
-import com.example.looprex.ui.screens.AdminScreen
 import com.example.looprex.ui.viewmodel.address.AddressViewModel
 import com.example.looprex.ui.viewmodel.address.AddressViewModelFactory
 import com.example.looprex.ui.viewmodel.admin.AdminViewModel
@@ -120,7 +120,11 @@ fun AppNavGraph(
             categoryRepository,
             userRepository,
             buyRepository,
-            statusRepository
+            statusRepository,
+            regionRepository,
+            comunaRepository,
+            addressRepository,
+            detailRepository
         )
     )
 
@@ -273,6 +277,66 @@ fun AppNavGraph(
             AdminScreen(
                 navController = navController,
                 viewModel = adminViewModel
+            )
+        }
+
+        composable(
+            route = "admin/user/{userId}",
+            arguments = listOf(navArgument("userId") { type = NavType.LongType })
+        ) { backStackEntry ->
+            val userId = backStackEntry.arguments?.getLong("userId") ?: 0L
+            UserDetailScreen(
+                navController = navController,
+                viewModel = adminViewModel,
+                userId = userId
+            )
+        }
+
+        composable(
+            route = "admin/product/{productId}",
+            arguments = listOf(navArgument("productId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val productId = backStackEntry.arguments?.getString("productId") ?: "new"
+            ProductEditScreen(
+                navController = navController,
+                viewModel = adminViewModel,
+                productId = productId
+            )
+        }
+
+        composable(
+            route = "admin/category/{categoryId}",
+            arguments = listOf(navArgument("categoryId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val categoryId = backStackEntry.arguments?.getString("categoryId") ?: "new"
+            CategoryEditScreen(
+                navController = navController,
+                viewModel = adminViewModel,
+                categoryId = categoryId
+            )
+        }
+
+        composable(
+            route = "admin/region/{regionId}",
+            arguments = listOf(navArgument("regionId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val regionId = backStackEntry.arguments?.getString("regionId") ?: "new"
+            RegionEditScreen(
+                navController = navController,
+                viewModel = adminViewModel,
+                regionId = regionId
+            )
+        }
+
+        composable(
+            route = "admin/comuna/{comunaId}",
+            arguments = listOf(navArgument("comunaId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val comunaId = backStackEntry.arguments?.getString("comunaId") ?: "new"
+            ComunaEditScreen(
+                navController = navController,
+                viewModel = adminViewModel,
+                comunaId = comunaId
             )
         }
     }
