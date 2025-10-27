@@ -9,19 +9,14 @@ fun validateEmail(email: String): String? {
     return if (!ok) "Formato de email inválido" else null
 }
 
-// Valida nombre (solo letras y espacios)
-fun validateName(name: String): String? {
-    if (name.isBlank()) return "El nombre es obligatorio"
+private fun validateTextWithLettersOnly(text: String, fieldName: String): String? {
+    if (text.isBlank()) return "El $fieldName es obligatorio"
     val regex = Regex("^[A-Za-zÁÉÍÓÚÑáéíóúñ ]+$")
-    return if (!regex.matches(name)) "Solo letras y espacios permitidos" else null
+    return if (!regex.matches(text)) "Solo letras y espacios permitidos" else null
 }
 
-// Valida apellido (solo letras y espacios)
-fun validateLastName(lastName: String): String? {
-    if (lastName.isBlank()) return "El apellido es obligatorio"
-    val regex = Regex("^[A-Za-zÁÉÍÓÚÑáéíóúñ ]+$")
-    return if (!regex.matches(lastName)) "Solo letras y espacios permitidos" else null
-}
+fun validateName(name: String): String? = validateTextWithLettersOnly(name, "nombre")
+fun validateLastName(lastName: String): String? = validateTextWithLettersOnly(lastName, "apellido")
 
 // Valida teléfono (solo dígitos, 9 caracteres)
 fun validatePhone(phone: String): String? {

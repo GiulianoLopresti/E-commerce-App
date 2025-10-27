@@ -121,8 +121,6 @@ private fun RegisterContent(
     onGoLogin: () -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
-    var showPass by remember { mutableStateOf(false) }
-    var showConfirm by remember { mutableStateOf(false) }
 
     Box(
         modifier = modifier
