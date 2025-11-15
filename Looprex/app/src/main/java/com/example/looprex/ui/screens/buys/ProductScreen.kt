@@ -297,9 +297,7 @@ private fun QuantitySelector(
                 color = MaterialTheme.colorScheme.primary
             ),
             colors = TextFieldDefaults.colors(
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedIndicatorColor = MaterialTheme.colorScheme.primary,
                 focusedIndicatorColor = MaterialTheme.colorScheme.primary
             ),
             shape = RoundedCornerShape(8.dp),

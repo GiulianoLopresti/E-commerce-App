@@ -10,6 +10,9 @@ import com.example.looprex.data.local.model.region.RegionEntity
 import com.example.looprex.data.local.model.status.StatusEntity
 import com.example.looprex.data.local.model.user.UserEntity
 import com.example.looprex.data.repository.*
+import com.example.looprex.utils.DataEventBus
+import com.example.looprex.utils.ProductEvent
+import com.example.looprex.utils.CategoryEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -25,7 +28,7 @@ data class AdminUiState(
     val comunas: List<ComunaEntity> = emptyList(),
 
     val isLoading: Boolean = true,
-    val currentTab: Int = 0, // 0: Productos, 1: Categorías, 2: Usuarios, 3: Regiones
+    val currentTab: Int = 0,
     val error: String? = null,
     val successMessage: String? = null
 )
@@ -91,8 +94,12 @@ class AdminViewModel(
         return try {
             val result = productRepository.insertProduct(product)
             if (result.isSuccess) {
-                loadAllData()
+                refreshProducts()
                 _uiState.update { it.copy(successMessage = "Producto añadido") }
+
+                result.getOrNull()?.let { productId ->
+                    DataEventBus.notifyProductChange(ProductEvent.Created(productId))
+                }
             }
             result
         } catch (e: Exception) {
@@ -105,8 +112,10 @@ class AdminViewModel(
         return try {
             val result = productRepository.updateProduct(product)
             if (result.isSuccess) {
-                loadAllData()
+                refreshProducts()
                 _uiState.update { it.copy(successMessage = "Producto actualizado") }
+
+                DataEventBus.notifyProductChange(ProductEvent.Updated(product.productId))
             }
             result
         } catch (e: Exception) {
@@ -119,8 +128,10 @@ class AdminViewModel(
         return try {
             val result = productRepository.deleteProduct(product)
             if (result.isSuccess) {
-                loadAllData()
+                refreshProducts()
                 _uiState.update { it.copy(successMessage = "Producto eliminado") }
+
+                DataEventBus.notifyProductChange(ProductEvent.Deleted(product.productId))
             }
             result
         } catch (e: Exception) {
@@ -129,13 +140,28 @@ class AdminViewModel(
         }
     }
 
+    private fun refreshProducts() {
+        viewModelScope.launch {
+            try {
+                val products = productRepository.getAllProducts()
+                _uiState.update { it.copy(products = products) }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(error = e.message) }
+            }
+        }
+    }
+
     // ========== CATEGORÍAS ==========
     suspend fun addCategory(category: CategoryEntity): Result<Long> {
         return try {
             val result = categoryRepository.insertCategory(category)
             if (result.isSuccess) {
-                loadAllData()
+                refreshCategories()
                 _uiState.update { it.copy(successMessage = "Categoría añadida") }
+
+                result.getOrNull()?.let { categoryId ->
+                    DataEventBus.notifyCategoryChange(CategoryEvent.Created(categoryId))
+                }
             }
             result
         } catch (e: Exception) {
@@ -148,8 +174,10 @@ class AdminViewModel(
         return try {
             val result = categoryRepository.updateCategory(category)
             if (result.isSuccess) {
-                loadAllData()
+                refreshCategories()
                 _uiState.update { it.copy(successMessage = "Categoría actualizada") }
+
+                DataEventBus.notifyCategoryChange(CategoryEvent.Updated(category.categoryId))
             }
             result
         } catch (e: Exception) {
@@ -162,8 +190,10 @@ class AdminViewModel(
         return try {
             val result = categoryRepository.deleteCategory(category)
             if (result.isSuccess) {
-                loadAllData()
+                refreshCategories()
                 _uiState.update { it.copy(successMessage = "Categoría eliminada") }
+
+                DataEventBus.notifyCategoryChange(CategoryEvent.Deleted(category.categoryId))
             }
             result
         } catch (e: Exception) {
@@ -172,12 +202,23 @@ class AdminViewModel(
         }
     }
 
+    private fun refreshCategories() {
+        viewModelScope.launch {
+            try {
+                val categories = categoryRepository.getAllCategories()
+                _uiState.update { it.copy(categories = categories) }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(error = e.message) }
+            }
+        }
+    }
+
     // ========== REGIONES ==========
     suspend fun addRegion(region: RegionEntity): Result<Long> {
         return try {
             val result = regionRepository.insertRegion(region)
             if (result.isSuccess) {
-                loadAllData()
+                refreshLocations()
                 _uiState.update { it.copy(successMessage = "Región añadida") }
             }
             result
@@ -191,7 +232,7 @@ class AdminViewModel(
         return try {
             val result = regionRepository.updateRegion(region)
             if (result.isSuccess) {
-                loadAllData()
+                refreshLocations()
                 _uiState.update { it.copy(successMessage = "Región actualizada") }
             }
             result
@@ -205,7 +246,7 @@ class AdminViewModel(
         return try {
             val result = regionRepository.deleteRegion(region)
             if (result.isSuccess) {
-                loadAllData()
+                refreshLocations()
                 _uiState.update { it.copy(successMessage = "Región eliminada") }
             }
             result
@@ -220,7 +261,7 @@ class AdminViewModel(
         return try {
             val result = comunaRepository.insertComuna(comuna)
             if (result.isSuccess) {
-                loadAllData()
+                refreshLocations()
                 _uiState.update { it.copy(successMessage = "Comuna añadida") }
             }
             result
@@ -234,7 +275,7 @@ class AdminViewModel(
         return try {
             val result = comunaRepository.updateComuna(comuna)
             if (result.isSuccess) {
-                loadAllData()
+                refreshLocations()
                 _uiState.update { it.copy(successMessage = "Comuna actualizada") }
             }
             result
@@ -248,13 +289,27 @@ class AdminViewModel(
         return try {
             val result = comunaRepository.deleteComuna(comuna)
             if (result.isSuccess) {
-                loadAllData()
+                refreshLocations()
                 _uiState.update { it.copy(successMessage = "Comuna eliminada") }
             }
             result
         } catch (e: Exception) {
             _uiState.update { it.copy(error = e.message) }
             Result.failure(e)
+        }
+    }
+
+    private fun refreshLocations() {
+        viewModelScope.launch {
+            try {
+                val regions = regionRepository.getAllRegions()
+                val comunas = comunaRepository.getAllComunas()
+                _uiState.update {
+                    it.copy(regions = regions, comunas = comunas)
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(error = e.message) }
+            }
         }
     }
 
@@ -285,11 +340,26 @@ class AdminViewModel(
                                     productRepository.updateProduct(updatedProduct)
                                 }
                             }
+                            refreshProducts()
+
+                            DataEventBus.notifyProductChange(ProductEvent.RefreshAll)
                         }
-                        loadAllData()
+
+                        refreshOrders()
                         _uiState.update { it.copy(successMessage = "Estado actualizado") }
                     }
                 }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(error = e.message) }
+            }
+        }
+    }
+
+    private fun refreshOrders() {
+        viewModelScope.launch {
+            try {
+                val orders = buyRepository.getAllBuys()
+                _uiState.update { it.copy(orders = orders) }
             } catch (e: Exception) {
                 _uiState.update { it.copy(error = e.message) }
             }

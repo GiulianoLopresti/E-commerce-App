@@ -112,20 +112,22 @@ class CheckoutViewModel(
 
         viewModelScope.launch {
             _uiState.update {
-                it.copy(
-                    isSubmitting = true,
-                    errorMsg = null,
-                    loadingProgress = 0f,
-                    loadingMessage = "Verificando datos..."
-                )
+                it.copy(isSubmitting = true, errorMsg = null)
             }
 
-            kotlinx.coroutines.delay(1000)
-            _uiState.update { it.copy(loadingProgress = 0.25f, loadingMessage = "Procesando pago...") }
-
-            kotlinx.coroutines.delay(1000)
-
             try {
+
+                val stockValidation = validateStock(cartItems, quantities)
+                if (!stockValidation.isValid) {
+                    _uiState.update {
+                        it.copy(
+                            isSubmitting = false,
+                            errorMsg = stockValidation.errorMessage
+                        )
+                    }
+                    return@launch
+                }
+
                 val orderNumber = generateOrderNumber()
 
                 val buy = BuyEntity(
@@ -136,94 +138,131 @@ class CheckoutViewModel(
                     shipping = shipping,
                     total = total,
                     paymentMethod = state.selectedPaymentMethod,
-                    statusId = 3L,
+                    statusId = 3L, // Pendiente
                     addressId = state.address.addressId,
                     userId = state.user.userId
                 )
 
-                _uiState.update { it.copy(loadingProgress = 0.5f, loadingMessage = "Creando orden...") }
-                kotlinx.coroutines.delay(1000)
-
                 val buyResult = buyRepository.insertBuy(buy)
 
-                if (buyResult.isSuccess) {
-                    val buyId = buyResult.getOrNull()
-
-                    if (buyId == null) {
-                        _uiState.update {
-                            it.copy(
-                                isSubmitting = false,
-                                errorMsg = "Error al obtener ID de compra"
-                            )
-                        }
-                        return@launch
-                    }
-
-                    _uiState.update { it.copy(loadingProgress = 0.75f, loadingMessage = "Actualizando inventario...") }
-                    kotlinx.coroutines.delay(1000)
-
-                    cartItems.forEach { (productId, product) ->
-                        val quantity = quantities[productId] ?: 0
-
-                        if (quantity <= 0) return@forEach
-
-                        val detail = DetailEntity(
-                            buyId = buyId,
-                            productId = productId,
-                            quantity = quantity,
-                            unitPrice = product.price,
-                            subtotal = product.price * quantity
-                        )
-
-                        try {
-                            detailRepository.insertDetail(detail)
-
-                            val newStock = product.stock - quantity
-                            if (newStock >= 0) {
-                                val updatedProduct = product.copy(stock = newStock)
-                                productRepository.updateProduct(updatedProduct)
-                            }
-                        } catch (e: Exception) {
-                            println("Error al insertar detalle: ${e.message}")
-                        }
-                    }
-
-                    _uiState.update { it.copy(loadingProgress = 1f, loadingMessage = "¡Completado!") }
-                    kotlinx.coroutines.delay(2000)
-
+                if (buyResult.isFailure) {
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            success = true,
-                            orderNumber = orderNumber,
-                            finalSubtotal = subtotal,
-                            finalIva = iva,
-                            finalShipping = shipping,
-                            finalTotal = total,
-                            loadingProgress = 0f,
-                            loadingMessage = ""
+                            errorMsg = buyResult.exceptionOrNull()?.message ?: "Error al crear la orden"
                         )
                     }
-                } else {
+                    return@launch
+                }
+
+                val buyId = buyResult.getOrNull()
+                if (buyId == null) {
                     _uiState.update {
                         it.copy(
                             isSubmitting = false,
-                            errorMsg = buyResult.exceptionOrNull()?.message ?: "Error al crear la orden",
-                            loadingProgress = 0f,
-                            loadingMessage = ""
+                            errorMsg = "Error al obtener ID de compra"
                         )
                     }
+                    return@launch
+                }
+
+                val detailsResult = createDetailsAndUpdateStock(buyId, cartItems, quantities)
+
+                if (detailsResult.isFailure) {
+                    _uiState.update {
+                        it.copy(
+                            isSubmitting = false,
+                            errorMsg = "Error al procesar productos: ${detailsResult.exceptionOrNull()?.message}"
+                        )
+                    }
+                    return@launch
+                }
+
+                _uiState.update {
+                    it.copy(
+                        isSubmitting = false,
+                        success = true,
+                        orderNumber = orderNumber,
+                        finalSubtotal = subtotal,
+                        finalIva = iva,
+                        finalShipping = shipping,
+                        finalTotal = total
+                    )
                 }
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isSubmitting = false,
-                        errorMsg = "Error crítico: ${e.message}",
-                        loadingProgress = 0f,
-                        loadingMessage = ""
+                        errorMsg = "Error crítico: ${e.message}"
                     )
                 }
             }
+        }
+    }
+
+    private suspend fun validateStock(
+        cartItems: Map<Long, ProductEntity>,
+        quantities: Map<Long, Int>
+    ): StockValidationResult {
+        cartItems.forEach { (productId, cartProduct) ->
+            val quantity = quantities[productId] ?: 0
+
+            val currentProduct = productRepository.getProductById(productId)
+
+            if (currentProduct == null) {
+                return StockValidationResult(
+                    isValid = false,
+                    errorMessage = "Producto ${cartProduct.name} no encontrado"
+                )
+            }
+
+            if (currentProduct.stock < quantity) {
+                return StockValidationResult(
+                    isValid = false,
+                    errorMessage = "Stock insuficiente para ${cartProduct.name}. Disponible: ${currentProduct.stock}"
+                )
+            }
+        }
+
+        return StockValidationResult(isValid = true)
+    }
+
+    private suspend fun createDetailsAndUpdateStock(
+        buyId: Long,
+        cartItems: Map<Long, ProductEntity>,
+        quantities: Map<Long, Int>
+    ): Result<Unit> {
+        return try {
+            cartItems.forEach { (productId, product) ->
+                val quantity = quantities[productId] ?: 0
+
+                if (quantity <= 0) return@forEach
+
+                val detail = DetailEntity(
+                    buyId = buyId,
+                    productId = productId,
+                    quantity = quantity,
+                    unitPrice = product.price,
+                    subtotal = product.price * quantity
+                )
+
+                detailRepository.insertDetail(detail)
+
+                val currentProduct = productRepository.getProductById(productId)
+                currentProduct?.let {
+                    val newStock = it.stock - quantity
+
+                    if (newStock < 0) {
+                        throw IllegalStateException("Stock negativo para producto: ${it.name}")
+                    }
+
+                    val updatedProduct = it.copy(stock = newStock)
+                    productRepository.updateProduct(updatedProduct)
+                }
+            }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 
@@ -236,3 +275,8 @@ class CheckoutViewModel(
         return "LPX-${timestamp.toString().takeLast(8)}"
     }
 }
+
+private data class StockValidationResult(
+    val isValid: Boolean,
+    val errorMessage: String? = null
+)

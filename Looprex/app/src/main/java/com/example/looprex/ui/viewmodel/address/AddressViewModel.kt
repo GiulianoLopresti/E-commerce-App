@@ -53,7 +53,7 @@ class AddressViewModel(
     fun loadAddressData(userId: Long) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            delay(500)
+
             try {
                 Log.d("AddressVM", "Cargando regiones...")
                 val regions = regionRepository.getAllRegions()
@@ -267,7 +267,6 @@ class AddressViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, errorMsg = null, success = false) }
-            delay(500)
 
             try {
                 val address = AddressEntity(

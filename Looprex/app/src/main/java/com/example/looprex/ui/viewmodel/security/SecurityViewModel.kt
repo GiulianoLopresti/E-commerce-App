@@ -133,7 +133,6 @@ class SecurityViewModel(
             _uiState.update {
                 it.copy(isSubmittingPassword = true, errorMsg = null, successPassword = false)
             }
-            delay(500)
 
             val result = userRepository.updateUserPassword(
                 userId = userId,
@@ -207,7 +206,6 @@ class SecurityViewModel(
             _uiState.update {
                 it.copy(isSubmittingEmail = true, errorMsg = null, successEmail = false)
             }
-            delay(500)
 
             val result = userRepository.updateUserEmail(
                 userId = userId,

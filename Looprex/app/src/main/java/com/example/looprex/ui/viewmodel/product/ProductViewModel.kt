@@ -6,7 +6,9 @@ import com.example.looprex.data.local.model.category.CategoryEntity
 import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.data.repository.CategoryRepository
 import com.example.looprex.data.repository.ProductRepository
-import kotlinx.coroutines.delay
+import com.example.looprex.utils.DataEventBus
+import com.example.looprex.utils.ProductEvent
+import com.example.looprex.utils.CategoryEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -32,14 +34,46 @@ class ProductViewModel(
 
     init {
         loadData()
+        observeDataChanges()
     }
 
-    private fun loadData() {
+    private fun observeDataChanges() {
+
+        viewModelScope.launch {
+            DataEventBus.productEvents.collect { event ->
+                when (event) {
+                    is ProductEvent.Created,
+                    is ProductEvent.Updated,
+                    is ProductEvent.Deleted,
+                    is ProductEvent.RefreshAll -> {
+
+                        refreshDataSilently()
+                    }
+                }
+            }
+        }
+
+        // Escuchar cambios en categorías
+        viewModelScope.launch {
+            DataEventBus.categoryEvents.collect { event ->
+                when (event) {
+                    is CategoryEvent.Created,
+                    is CategoryEvent.Updated,
+                    is CategoryEvent.Deleted,
+                    is CategoryEvent.RefreshAll -> {
+                        // Refrescar silenciosamente
+                        refreshDataSilently()
+                    }
+                }
+            }
+        }
+    }
+
+    fun loadData() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
-            delay(800)
-            try {
 
+            try {
                 val categories = categoryRepository.getAllCategories()
                 val products = productRepository.getAllProducts()
 
@@ -51,13 +85,38 @@ class ProductViewModel(
                         isLoading = false
                     )
                 }
+
+                applyFilters()
+
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = e.message ?: "Error al cargar producto: ${e.message}"
+                        error = "Error al cargar productos: ${e.message}"
                     )
                 }
+            }
+        }
+    }
+
+    fun refreshDataSilently() {
+        viewModelScope.launch {
+            try {
+                val categories = categoryRepository.getAllCategories()
+                val products = productRepository.getAllProducts()
+
+                _uiState.update {
+                    it.copy(
+                        categories = categories,
+                        products = products
+                    )
+                }
+
+                // Re-aplicar filtros para actualizar la lista filtrada
+                applyFilters()
+
+            } catch (e: Exception) {
+                // Silencioso, no muestra error
             }
         }
     }

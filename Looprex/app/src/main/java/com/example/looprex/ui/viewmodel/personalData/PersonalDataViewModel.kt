@@ -117,7 +117,6 @@ class PersonalDataViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, errorMsg = null, success = false) }
-            delay(500)
 
             val result = userRepository.updateUserPersonalData(
                 userId = userId,

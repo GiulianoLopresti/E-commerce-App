@@ -19,7 +19,6 @@ fun validateRut(rut: String): String? {
         return "Dígito verificador inválido"
     }
 
-    // Validar matemáticamente el dígito verificador
     if (!isValidRutCheckDigit(number, dv)) {
         return "RUT inválido"
     }
@@ -48,7 +47,7 @@ private fun isValidRutCheckDigit(number: String, dv: String): Boolean {
 
 // validad contraseña actual (no vacia)
 fun validateCurrentPassword(password: String): String? {
-    if (password.isBlank()) return "Ingresa tu contraseña actual"
+    if (password.isBlank()) return "La contraseña no puede estar vacía"
     return null
 }
 

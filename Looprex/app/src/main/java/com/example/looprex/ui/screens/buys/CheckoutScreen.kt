@@ -100,7 +100,6 @@ fun CheckoutScreen(
                     address = checkoutState.address,
                     comuna = checkoutState.comuna?.name,
                     region = checkoutState.region?.name,
-                    hasMissingData = checkoutState.missingData.contains("Dirección"),
                     onEdit = { navController.navigate("address") }
                 )
 
@@ -177,7 +176,6 @@ private fun AddressSection(
     address: AddressEntity?,
     comuna: String?,
     region: String?,
-    hasMissingData: Boolean, //??
     onEdit: () -> Unit
 ) {
     Card(

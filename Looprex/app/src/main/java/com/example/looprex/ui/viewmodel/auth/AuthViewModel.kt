@@ -82,9 +82,9 @@ class AuthViewModel(
     fun submitLogin() {
         val s = _login.value
         if (!s.canSubmit || s.isSubmitting) return
+
         viewModelScope.launch {
             _login.update { it.copy(isSubmitting = true, errorMsg = null, success = false) }
-            delay(500)
 
             val result = repository.login(s.email.trim(), s.pass)
 
@@ -173,7 +173,6 @@ class AuthViewModel(
         if (!s.canSubmit || s.isSubmitting) return
         viewModelScope.launch {
             _register.update { it.copy(isSubmitting = true, errorMsg = null, success = false) }
-            delay(700)
 
             val result = repository.register(
                 rut = "",

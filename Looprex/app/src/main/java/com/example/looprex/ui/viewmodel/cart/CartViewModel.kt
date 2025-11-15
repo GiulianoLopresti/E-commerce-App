@@ -16,12 +16,12 @@ data class CartUiState(
     val total: Int = 0
 )
 
+const val shippingCost = 5000 //eliminar ?
+
 class CartViewModel : ViewModel() {
 
     private val _uiState = MutableStateFlow(CartUiState())
     val uiState: StateFlow<CartUiState> = _uiState
-
-    private val shippingCost = 5000
 
     fun addProduct(product: ProductEntity, quantity: Int = 1) {
         val currentItems = _uiState.value.items.toMutableMap()
