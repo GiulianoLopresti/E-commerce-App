@@ -30,7 +30,7 @@ fun UserDetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var orders by remember { mutableStateOf(emptyList<com.example.looprex.data.local.model.buy.BuyEntity>()) }
-    var address by remember { mutableStateOf<com.example.looprex.data.local.model.address.AddressEntity?>(null) }
+    var address by remember { mutableStateOf<com.example.looprex.data.remote.dto.AddressDto?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -108,7 +108,6 @@ fun UserDetailScreen(
                 contentPadding = PaddingValues(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Información personal
                 item {
                     Card(
                         colors = CardDefaults.cardColors(
@@ -133,7 +132,6 @@ fun UserDetailScreen(
                     }
                 }
 
-                // Dirección
                 item {
                     Card(
                         colors = CardDefaults.cardColors(
@@ -151,14 +149,10 @@ fun UserDetailScreen(
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                             if (address != null) {
-                                val comuna = uiState.comunas.find { it.comunaId == address!!.comunaId }
-                                val region = comuna?.let { c ->
-                                    uiState.regions.find { it.regionId == c.regionId }
-                                }
                                 InfoRow("Calle", address!!.street)
                                 InfoRow("Número", address!!.number)
-                                InfoRow("Comuna", comuna?.name ?: "Desconocida")
-                                InfoRow("Región", region?.name ?: "Desconocida")
+                                InfoRow("Comuna", address!!.comuna.name)
+                                InfoRow("Región", address!!.comuna.region.name)
                             } else {
                                 Text(
                                     text = "Sin dirección registrada",
@@ -170,7 +164,6 @@ fun UserDetailScreen(
                     }
                 }
 
-                // Órdenes
                 item {
                     Text(
                         text = "Órdenes (${orders.size})",
@@ -289,7 +282,6 @@ private fun OrderCard(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Selector de estado
             var showStatusMenu by remember { mutableStateOf(false) }
 
             Button(
@@ -320,7 +312,6 @@ private fun OrderCard(
                 }
             }
 
-            // Mostrar productos
             if (details.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(12.dp))
                 HorizontalDivider()

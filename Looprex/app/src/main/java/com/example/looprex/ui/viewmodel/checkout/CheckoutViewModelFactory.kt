@@ -7,8 +7,6 @@ import com.example.looprex.data.repository.*
 class CheckoutViewModelFactory(
     private val userRepository: UserRepository,
     private val addressRepository: AddressRepository,
-    private val comunaRepository: ComunaRepository,
-    private val regionRepository: RegionRepository,
     private val buyRepository: BuyRepository,
     private val detailRepository: DetailRepository,
     private val productRepository: ProductRepository
@@ -20,8 +18,6 @@ class CheckoutViewModelFactory(
             return CheckoutViewModel(
                 userRepository,
                 addressRepository,
-                comunaRepository,
-                regionRepository,
                 buyRepository,
                 detailRepository,
                 productRepository

@@ -1,5 +1,7 @@
 package com.example.looprex.data.remote
 
+import com.example.looprex.data.remote.api.GeographyApi
+import com.example.looprex.data.remote.api.UsersApi
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -20,7 +22,7 @@ object RemoteModule {
     // ========== URLs DE LOS MICROSERVICIOS ==========
 
     private const val BASE_URL_USERS = "https://t5nzwkjd-8081.brs.devtunnels.ms/"
-    private const val BASE_URL_GEOGRAPHY = "http://10.0.2.2:8082/"
+    private const val BASE_URL_GEOGRAPHY = "https://t5nzwkjd-8082.brs.devtunnels.ms/api/"
     private const val BASE_URL_PRODUCTS = "http://10.0.2.2:8083/"
     private const val BASE_URL_SHOPPING = "http://10.0.2.2:8084/"
 
@@ -95,5 +97,13 @@ object RemoteModule {
      */
     fun <T> createShoppingService(service: Class<T>): T {
         return retrofitShopping.create(service)
+    }
+
+    val usersApi: UsersApi by lazy {
+        createUsersService(UsersApi::class.java)
+    }
+
+    val geographyApi: GeographyApi by lazy {
+        createGeographyService(GeographyApi::class.java)
     }
 }

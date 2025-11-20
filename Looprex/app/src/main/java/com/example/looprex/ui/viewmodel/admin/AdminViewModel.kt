@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.looprex.data.local.model.buy.BuyEntity
 import com.example.looprex.data.local.model.category.CategoryEntity
-import com.example.looprex.data.local.model.comuna.ComunaEntity
 import com.example.looprex.data.local.model.product.ProductEntity
-import com.example.looprex.data.local.model.region.RegionEntity
 import com.example.looprex.data.local.model.status.StatusEntity
+import com.example.looprex.data.remote.dto.ComunaDto
+import com.example.looprex.data.remote.dto.RegionDto
 import com.example.looprex.data.remote.dto.UserDto
 import com.example.looprex.data.repository.*
 import com.example.looprex.utils.DataEventBus
@@ -24,8 +24,8 @@ data class AdminUiState(
     val users: List<UserDto> = emptyList(),
     val orders: List<BuyEntity> = emptyList(),
     val statuses: List<StatusEntity> = emptyList(),
-    val regions: List<RegionEntity> = emptyList(),
-    val comunas: List<ComunaEntity> = emptyList(),
+    val regions: List<RegionDto> = emptyList(),
+    val comunas: List<ComunaDto> = emptyList(),
 
     val isLoading: Boolean = true,
     val currentTab: Int = 0,
@@ -59,14 +59,18 @@ class AdminViewModel(
             try {
                 val products = productRepository.getAllProducts()
                 val categories = categoryRepository.getAllCategories()
-                val users: List<UserDto> = userRepository.getAllUsers().fold(
-                    onSuccess = { it },
-                    onFailure = { emptyList() }
-                )
+
+                val usersResult = userRepository.getAllUsers()
+                val users = usersResult.getOrElse { emptyList() }
+
                 val orders = buyRepository.getAllBuys()
                 val statuses = statusRepository.getAllStatuses()
-                val regions = regionRepository.getAllRegions()
-                val comunas = comunaRepository.getAllComunas()
+
+                val regionsResult = regionRepository.getAllRegions()
+                val regions = regionsResult.getOrElse { emptyList() }
+
+                val comunasResult = comunaRepository.getAllComunas()
+                val comunas = comunasResult.getOrElse { emptyList() }
 
                 _uiState.update {
                     it.copy(
@@ -92,7 +96,7 @@ class AdminViewModel(
         _uiState.update { it.copy(currentTab = tab) }
     }
 
-    // ========== PRODUCTOS ==========
+    // PRODUCTOS
     suspend fun addProduct(product: ProductEntity): Result<Long> {
         return try {
             val result = productRepository.insertProduct(product)
@@ -154,7 +158,7 @@ class AdminViewModel(
         }
     }
 
-    // ========== CATEGORÍAS ==========
+    // CATEGORÍAS
     suspend fun addCategory(category: CategoryEntity): Result<Long> {
         return try {
             val result = categoryRepository.insertCategory(category)
@@ -216,10 +220,10 @@ class AdminViewModel(
         }
     }
 
-    // ========== REGIONES ==========
-    suspend fun addRegion(region: RegionEntity): Result<Long> {
+    // REGIONES
+    suspend fun addRegion(name: String): Result<RegionDto> {
         return try {
-            val result = regionRepository.insertRegion(region)
+            val result = regionRepository.createRegion(name)
             if (result.isSuccess) {
                 refreshLocations()
                 _uiState.update { it.copy(successMessage = "Región añadida") }
@@ -231,9 +235,9 @@ class AdminViewModel(
         }
     }
 
-    suspend fun updateRegion(region: RegionEntity): Result<Unit> {
+    suspend fun updateRegion(regionId: Long, name: String): Result<RegionDto> {
         return try {
-            val result = regionRepository.updateRegion(region)
+            val result = regionRepository.updateRegion(regionId, name)
             if (result.isSuccess) {
                 refreshLocations()
                 _uiState.update { it.copy(successMessage = "Región actualizada") }
@@ -245,9 +249,9 @@ class AdminViewModel(
         }
     }
 
-    suspend fun deleteRegion(region: RegionEntity): Result<Unit> {
+    suspend fun deleteRegion(regionId: Long): Result<Unit> {
         return try {
-            val result = regionRepository.deleteRegion(region)
+            val result = regionRepository.deleteRegion(regionId)
             if (result.isSuccess) {
                 refreshLocations()
                 _uiState.update { it.copy(successMessage = "Región eliminada") }
@@ -259,10 +263,10 @@ class AdminViewModel(
         }
     }
 
-    // ========== COMUNAS ==========
-    suspend fun addComuna(comuna: ComunaEntity): Result<Long> {
+    // COMUNAS
+    suspend fun addComuna(name: String, regionId: Long): Result<ComunaDto> {
         return try {
-            val result = comunaRepository.insertComuna(comuna)
+            val result = comunaRepository.createComuna(name, regionId)
             if (result.isSuccess) {
                 refreshLocations()
                 _uiState.update { it.copy(successMessage = "Comuna añadida") }
@@ -274,9 +278,9 @@ class AdminViewModel(
         }
     }
 
-    suspend fun updateComuna(comuna: ComunaEntity): Result<Unit> {
+    suspend fun updateComuna(comunaId: Long, name: String, regionId: Long): Result<ComunaDto> {
         return try {
-            val result = comunaRepository.updateComuna(comuna)
+            val result = comunaRepository.updateComuna(comunaId, name, regionId)
             if (result.isSuccess) {
                 refreshLocations()
                 _uiState.update { it.copy(successMessage = "Comuna actualizada") }
@@ -288,9 +292,9 @@ class AdminViewModel(
         }
     }
 
-    suspend fun deleteComuna(comuna: ComunaEntity): Result<Unit> {
+    suspend fun deleteComuna(comunaId: Long): Result<Unit> {
         return try {
-            val result = comunaRepository.deleteComuna(comuna)
+            val result = comunaRepository.deleteComuna(comunaId)
             if (result.isSuccess) {
                 refreshLocations()
                 _uiState.update { it.copy(successMessage = "Comuna eliminada") }
@@ -305,8 +309,12 @@ class AdminViewModel(
     private fun refreshLocations() {
         viewModelScope.launch {
             try {
-                val regions = regionRepository.getAllRegions()
-                val comunas = comunaRepository.getAllComunas()
+                val regionsResult = regionRepository.getAllRegions()
+                val regions = regionsResult.getOrElse { emptyList() }
+
+                val comunasResult = comunaRepository.getAllComunas()
+                val comunas = comunasResult.getOrElse { emptyList() }
+
                 _uiState.update {
                     it.copy(regions = regions, comunas = comunas)
                 }
@@ -316,14 +324,16 @@ class AdminViewModel(
         }
     }
 
-    // ========== ÓRDENES ==========
+    // ÓRDENES
     suspend fun getUserOrders(userId: Long): List<BuyEntity> {
         return buyRepository.getBuysByUser(userId)
     }
 
     suspend fun getOrderDetails(buyId: Long) = detailRepository.getDetailsByBuy(buyId)
 
-    suspend fun getUserAddress(userId: Long) = addressRepository.getAddressesByUser(userId).firstOrNull()
+    suspend fun getUserAddress(userId: Long) = addressRepository.getAddressesByUserId(userId)
+        .getOrElse { emptyList() }
+        .firstOrNull()
 
     fun updateOrderStatus(orderId: Long, newStatusId: Long) {
         viewModelScope.launch {
@@ -334,7 +344,7 @@ class AdminViewModel(
                     val result = buyRepository.updateBuy(updatedOrder)
 
                     if (result.isSuccess) {
-                        if (newStatusId == 5L) { // Cancelado
+                        if (newStatusId == 5L) {
                             val details = detailRepository.getDetailsByBuy(orderId)
                             details.forEach { detail ->
                                 val product = productRepository.getProductById(detail.productId)

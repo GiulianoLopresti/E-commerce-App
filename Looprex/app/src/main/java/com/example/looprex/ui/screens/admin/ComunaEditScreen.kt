@@ -12,13 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.example.looprex.data.local.model.comuna.ComunaEntity
 import com.example.looprex.ui.components.common.MainButton
 import com.example.looprex.ui.components.common.inputs.DropdownField
 import com.example.looprex.ui.components.profile.EditableField
 import com.example.looprex.ui.viewmodel.admin.AdminViewModel
 import kotlinx.coroutines.launch
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,7 +35,7 @@ fun ComunaEditScreen(
     } else null
 
     var name by remember { mutableStateOf(comuna?.name ?: "") }
-    var selectedRegionId by remember { mutableStateOf(comuna?.regionId) }
+    var selectedRegionId by remember { mutableStateOf(comuna?.region?.regionId) }
 
     var nameError by remember { mutableStateOf<String?>(null) }
     var regionError by remember { mutableStateOf<String?>(null) }
@@ -120,16 +118,10 @@ fun ComunaEditScreen(
                 onClick = {
                     if (validate()) {
                         scope.launch {
-                            val comunaEntity = ComunaEntity(
-                                comunaId = comuna?.comunaId ?: 0L,
-                                name = name.trim(),
-                                regionId = selectedRegionId!!
-                            )
-
                             val result = if (isNew) {
-                                viewModel.addComuna(comunaEntity)
+                                viewModel.addComuna(name.trim(), selectedRegionId!!)
                             } else {
-                                viewModel.updateComuna(comunaEntity)
+                                viewModel.updateComuna(comuna!!.comunaId!!, name.trim(), selectedRegionId!!)
                             }
 
                             if (result.isSuccess) {
@@ -156,7 +148,7 @@ fun ComunaEditScreen(
                         onClick = {
                             scope.launch {
                                 comuna?.let {
-                                    val result = viewModel.deleteComuna(it)
+                                    val result = viewModel.deleteComuna(it.comunaId!!)
                                     if (result.isSuccess) {
                                         snackbarHostState.showSnackbar("Comuna eliminada")
                                         navController.popBackStack()

@@ -2,12 +2,10 @@ package com.example.looprex.ui.viewmodel.checkout
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.looprex.data.local.model.address.AddressEntity
 import com.example.looprex.data.local.model.buy.BuyEntity
-import com.example.looprex.data.local.model.comuna.ComunaEntity
 import com.example.looprex.data.local.model.detail.DetailEntity
 import com.example.looprex.data.local.model.product.ProductEntity
-import com.example.looprex.data.local.model.region.RegionEntity
+import com.example.looprex.data.remote.dto.AddressDto
 import com.example.looprex.data.remote.dto.UserDto
 import com.example.looprex.data.repository.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,9 +15,7 @@ import kotlinx.coroutines.launch
 
 data class CheckoutUiState(
     val user: UserDto? = null,
-    val address: AddressEntity? = null,
-    val comuna: ComunaEntity? = null,
-    val region: RegionEntity? = null,
+    val address: AddressDto? = null,
     val selectedPaymentMethod: String = "Transferencia",
     val isSubmitting: Boolean = false,
     val loadingProgress: Float = 0f,
@@ -37,8 +33,6 @@ data class CheckoutUiState(
 class CheckoutViewModel(
     private val userRepository: UserRepository,
     private val addressRepository: AddressRepository,
-    private val comunaRepository: ComunaRepository,
-    private val regionRepository: RegionRepository,
     private val buyRepository: BuyRepository,
     private val detailRepository: DetailRepository,
     private val productRepository: ProductRepository
@@ -61,11 +55,10 @@ class CheckoutViewModel(
                     }
                     return@launch
                 }
-                val addresses = addressRepository.getAddressesByUser(userId)
-                val address = addresses.firstOrNull()
 
-                val comuna = address?.let { comunaRepository.getComunaById(it.comunaId) }
-                val region = comuna?.let { regionRepository.getRegionById(it.regionId) }
+                val addressesResult = addressRepository.getAddressesByUserId(userId)
+                val addresses = addressesResult.getOrElse { emptyList() }
+                val address = addresses.firstOrNull()
 
                 val missing = mutableListOf<String>()
                 if (address == null) missing.add("Dirección")
@@ -75,8 +68,6 @@ class CheckoutViewModel(
                     it.copy(
                         user = user,
                         address = address,
-                        comuna = comuna,
-                        region = region,
                         missingData = missing
                     )
                 }
@@ -102,7 +93,6 @@ class CheckoutViewModel(
     ) {
         val state = _uiState.value
 
-        // Validaciones previas
         if (state.user == null) {
             _uiState.update { it.copy(errorMsg = "Usuario no encontrado") }
             return
@@ -148,8 +138,8 @@ class CheckoutViewModel(
                     shipping = shipping,
                     total = total,
                     paymentMethod = state.selectedPaymentMethod,
-                    statusId = 3L, // Pendiente
-                    addressId = state.address.addressId,
+                    statusId = 3L,
+                    addressId = state.address.addressId!!,
                     userId = state.user.userId ?: 0L
                 )
 

@@ -81,7 +81,7 @@ private fun RegionsContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(uiState.regions) { region ->
-            val comunasCount = uiState.comunas.count { it.regionId == region.regionId }
+            val comunasCount = uiState.comunas.count { it.region.regionId == region.regionId }
 
             Card(
                 modifier = Modifier
@@ -125,7 +125,7 @@ private fun ComunasContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(uiState.comunas) { comuna ->
-            val region = uiState.regions.find { it.regionId == comuna.regionId }
+            val region = comuna.region
 
             Card(
                 modifier = Modifier
@@ -148,7 +148,7 @@ private fun ComunasContent(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Región: ${region?.name ?: "Desconocida"}",
+                        text = "Región: ${region.name}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSecondary
                     )

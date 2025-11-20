@@ -1,44 +1,66 @@
 package com.example.looprex.data.repository
 
-import com.example.looprex.data.local.model.region.RegionDao
-import com.example.looprex.data.local.model.region.RegionEntity
+import com.example.looprex.data.remote.RemoteModule
+import com.example.looprex.data.remote.dto.RegionDto
 
-class RegionRepository(
-    private val regionDao: RegionDao
-) {
+class RegionRepository {
 
-    suspend fun getAllRegions(): List<RegionEntity> {
-        return regionDao.getAll()
-    }
+    private val api = RemoteModule.geographyApi
 
-    suspend fun getRegionById(id: Long): RegionEntity? {
-        return regionDao.getById(id)
-    }
-
-    suspend fun insertRegion(region: RegionEntity): Result<Long> {
-        return try {
-            val id = regionDao.insert(region)
-            Result.success(id)
-        } catch (e: Exception) {
-            Result.failure(e)
+    suspend fun getAllRegions(): Result<List<RegionDto>> = try {
+        val response = api.getAllRegions()
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
         }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
-    suspend fun updateRegion(region: RegionEntity): Result<Unit> {
-        return try {
-            regionDao.update(region)
+    suspend fun getRegionById(regionId: Long): Result<RegionDto> = try {
+        val response = api.getRegionById(regionId)
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun createRegion(name: String): Result<RegionDto> = try {
+        val newRegion = RegionDto(regionId = null, name = name)
+        val response = api.createRegion(newRegion)
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun updateRegion(regionId: Long, name: String): Result<RegionDto> = try {
+        val updatedRegion = RegionDto(regionId = regionId, name = name)
+        val response = api.updateRegion(regionId, updatedRegion)
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun deleteRegion(regionId: Long): Result<Unit> = try {
+        val response = api.deleteRegion(regionId)
+        if (response.success) {
             Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
+        } else {
+            Result.failure(Exception(response.message))
         }
-    }
-
-    suspend fun deleteRegion(region: RegionEntity): Result<Unit> {
-        return try {
-            regionDao.delete(region)
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 }

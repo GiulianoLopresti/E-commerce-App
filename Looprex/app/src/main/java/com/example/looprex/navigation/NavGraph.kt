@@ -56,9 +56,9 @@ fun AppNavGraph(
     val productRepository = ProductRepository(db.productDao())
     val categoryRepository = CategoryRepository(db.categoryDao())
     val userRepository = UserRepository()
-    val addressRepository = AddressRepository(db.addressDao())
-    val comunaRepository = ComunaRepository(db.comunaDao())
-    val regionRepository = RegionRepository(db.regionDao())
+    val addressRepository = AddressRepository()
+    val comunaRepository = ComunaRepository()
+    val regionRepository = RegionRepository()
     val buyRepository = BuyRepository(db.buyDao())
     val detailRepository = DetailRepository(db.detailDao())
     val statusRepository = StatusRepository(db.statusDao())
@@ -77,8 +77,6 @@ fun AppNavGraph(
         factory = CheckoutViewModelFactory(
             userRepository,
             addressRepository,
-            comunaRepository,
-            regionRepository,
             buyRepository,
             detailRepository,
             productRepository

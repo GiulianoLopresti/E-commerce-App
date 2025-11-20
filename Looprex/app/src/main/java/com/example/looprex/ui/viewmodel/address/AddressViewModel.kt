@@ -4,15 +4,14 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.looprex.data.local.model.address.AddressEntity
-import com.example.looprex.data.local.model.comuna.ComunaEntity
-import com.example.looprex.data.local.model.region.RegionEntity
+import com.example.looprex.data.remote.dto.AddressDto
+import com.example.looprex.data.remote.dto.ComunaDto
+import com.example.looprex.data.remote.dto.RegionDto
 import com.example.looprex.data.repository.AddressRepository
 import com.example.looprex.data.repository.ComunaRepository
 import com.example.looprex.data.repository.RegionRepository
 import com.example.looprex.domain.validations.*
 import com.example.looprex.utils.LocationHelper
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -24,9 +23,9 @@ data class AddressUiState(
     val selectedRegionId: Long? = null,
     val selectedComunaId: Long? = null,
 
-    val regions: List<RegionEntity> = emptyList(),
-    val comunas: List<ComunaEntity> = emptyList(),
-    val currentAddress: AddressEntity? = null,
+    val regions: List<RegionDto> = emptyList(),
+    val comunas: List<ComunaDto> = emptyList(),
+    val currentAddress: AddressDto? = null,
 
     val streetError: String? = null,
     val numberError: String? = null,
@@ -56,29 +55,35 @@ class AddressViewModel(
 
             try {
                 Log.d("AddressVM", "Cargando regiones...")
-                val regions = regionRepository.getAllRegions()
+                val regionsResult = regionRepository.getAllRegions()
+                val regions = regionsResult.getOrElse { emptyList() }
                 Log.d("AddressVM", "Regiones cargadas: ${regions.size}")
 
-                val addresses = addressRepository.getAddressesByUser(userId)
+                val addressesResult = addressRepository.getAddressesByUserId(userId)
+                val addresses = addressesResult.getOrElse { emptyList() }
                 val address = addresses.firstOrNull()
 
                 if (address != null) {
                     Log.d("AddressVM", "Dirección encontrada: ${address.street}")
-                    val comuna = comunaRepository.getComunaById(address.comunaId)
-                    val regionId = comuna?.regionId
 
-                    val comunas = if (regionId != null) {
-                        comunaRepository.getComunasByRegion(regionId)
-                    } else emptyList()
+                    val regionId = address.comuna.region.regionId
+                    val comunasResult = regionRepository.let {
+                        if (regionId != null) {
+                            comunaRepository.getComunasByRegion(regionId)
+                        } else {
+                            Result.success(emptyList())
+                        }
+                    }
+                    val comunas = comunasResult.getOrElse { emptyList() }
 
-                    Log.d("AddressVM", "Comuna: ${comuna?.name}, Región ID: $regionId")
+                    Log.d("AddressVM", "Comuna: ${address.comuna.name}, Región ID: $regionId")
 
                     _uiState.update {
                         it.copy(
                             street = address.street,
                             number = address.number,
                             selectedRegionId = regionId,
-                            selectedComunaId = address.comunaId,
+                            selectedComunaId = address.comuna.comunaId,
                             regions = regions,
                             comunas = comunas,
                             currentAddress = address,
@@ -129,17 +134,15 @@ class AddressViewModel(
                     val addressFromGps = locationHelper.getAddressFromLocation(location)
 
                     if (addressFromGps != null) {
-                        // Buscar región que coincida
                         val matchedRegion = _uiState.value.regions.find {
                             it.name.contains(addressFromGps.region, ignoreCase = true) ||
                                     addressFromGps.region.contains(it.name, ignoreCase = true)
                         }
 
                         if (matchedRegion != null) {
-                            // Cargar comunas de esa región
-                            val comunas = comunaRepository.getComunasByRegion(matchedRegion.regionId)
+                            val comunasResult = comunaRepository.getComunasByRegion(matchedRegion.regionId!!)
+                            val comunas = comunasResult.getOrElse { emptyList() }
 
-                            // Buscar comuna que coincida
                             val matchedComuna = comunas.find {
                                 it.name.contains(addressFromGps.comuna, ignoreCase = true) ||
                                         addressFromGps.comuna.contains(it.name, ignoreCase = true)
@@ -212,7 +215,8 @@ class AddressViewModel(
         viewModelScope.launch {
             Log.d("AddressVM", "Región seleccionada: $regionId")
 
-            val comunas = comunaRepository.getComunasByRegion(regionId)
+            val comunasResult = comunaRepository.getComunasByRegion(regionId)
+            val comunas = comunasResult.getOrElse { emptyList() }
             Log.d("AddressVM", "Comunas cargadas: ${comunas.size}")
 
             _uiState.update {
@@ -239,7 +243,6 @@ class AddressViewModel(
     private fun recomputeCanSubmit() {
         val s = _uiState.value
 
-        // Validar campos
         val streetErr = validateStreet(s.street)
         val numberErr = validateNumber(s.number)
         val regionErr = validateRegion(s.selectedRegionId)
@@ -269,20 +272,20 @@ class AddressViewModel(
             _uiState.update { it.copy(isSubmitting = true, errorMsg = null, success = false) }
 
             try {
-                val address = AddressEntity(
-                    addressId = s.currentAddress?.addressId ?: 0L,
-                    street = s.street.trim(),
-                    number = s.number.trim(),
-                    userId = userId,
-                    comunaId = s.selectedComunaId!!
-                )
-
                 val result = if (s.currentAddress != null) {
-                    // Actualizar dirección existente
-                    addressRepository.updateAddress(address)
+                    addressRepository.updateAddress(
+                        addressId = s.currentAddress.addressId!!,
+                        street = s.street.trim(),
+                        number = s.number.trim(),
+                        comunaId = s.selectedComunaId!!
+                    )
                 } else {
-                    // Crear nueva dirección
-                    addressRepository.insertAddress(address)
+                    addressRepository.createAddress(
+                        street = s.street.trim(),
+                        number = s.number.trim(),
+                        userId = userId,
+                        comunaId = s.selectedComunaId!!
+                    )
                 }
 
                 _uiState.update {

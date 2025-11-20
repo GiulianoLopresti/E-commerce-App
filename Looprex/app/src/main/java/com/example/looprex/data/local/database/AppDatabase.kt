@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
         ComunaEntity::class, AddressEntity::class, CategoryEntity::class, ProductEntity::class,
         BuyEntity::class, DetailEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {

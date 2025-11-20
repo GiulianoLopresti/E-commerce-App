@@ -22,10 +22,9 @@ import com.example.looprex.ui.components.common.PaymentMethodSelector
 import com.example.looprex.ui.components.common.cards.CartSummary
 import com.example.looprex.ui.viewmodel.cart.CartViewModel
 import com.example.looprex.ui.viewmodel.checkout.CheckoutViewModel
-import com.example.looprex.data.local.model.address.AddressEntity
+import com.example.looprex.data.remote.dto.AddressDto
 import com.example.looprex.data.remote.dto.UserDto
 import com.example.looprex.ui.components.state.LoadingOverlayWithProgress
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,8 +97,6 @@ fun CheckoutScreen(
 
                 AddressSection(
                     address = checkoutState.address,
-                    comuna = checkoutState.comuna?.name,
-                    region = checkoutState.region?.name,
                     onEdit = { navController.navigate("address") }
                 )
 
@@ -170,12 +167,9 @@ fun CheckoutScreen(
     }
 }
 
-
 @Composable
 private fun AddressSection(
-    address: AddressEntity?,
-    comuna: String?,
-    region: String?,
+    address: AddressDto?,
     onEdit: () -> Unit
 ) {
     Card(
@@ -224,8 +218,8 @@ private fun AddressSection(
             if (address != null) {
                 DataField(label = "Calle", value = address.street)
                 DataField(label = "Número", value = address.number)
-                DataField(label = "Comuna", value = comuna ?: "No especificada")
-                DataField(label = "Región", value = region ?: "No especificada")
+                DataField(label = "Comuna", value = address.comuna.name)
+                DataField(label = "Región", value = address.comuna.region.name)
             } else {
                 Text(
                     text = "Debes agregar una dirección",

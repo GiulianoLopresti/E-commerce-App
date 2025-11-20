@@ -1,48 +1,88 @@
 package com.example.looprex.data.repository
 
-import com.example.looprex.data.local.model.comuna.ComunaDao
-import com.example.looprex.data.local.model.comuna.ComunaEntity
+import com.example.looprex.data.remote.RemoteModule
+import com.example.looprex.data.remote.dto.ComunaDto
+import com.example.looprex.data.remote.dto.RegionDto
 
-class ComunaRepository(
-    private val comunaDao: ComunaDao
-) {
+class ComunaRepository {
 
-    suspend fun getAllComunas(): List<ComunaEntity> {
-        return comunaDao.getAll()
-    }
+    private val api = RemoteModule.geographyApi
 
-    suspend fun getComunaById(id: Long): ComunaEntity? {
-        return comunaDao.getById(id)
-    }
-
-    suspend fun getComunasByRegion(regionId: Long): List<ComunaEntity> {
-        return comunaDao.getByRegion(regionId)
-    }
-
-    suspend fun insertComuna(comuna: ComunaEntity): Result<Long> {
-        return try {
-            val id = comunaDao.insert(comuna)
-            Result.success(id)
-        } catch (e: Exception) {
-            Result.failure(e)
+    suspend fun getAllComunas(): Result<List<ComunaDto>> = try {
+        val response = api.getAllComunas()
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
         }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
-    suspend fun updateComuna(comuna: ComunaEntity): Result<Unit> {
-        return try {
-            comunaDao.update(comuna)
+    suspend fun getComunaById(comunaId: Long): Result<ComunaDto> = try {
+        val response = api.getComunaById(comunaId)
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun getComunasByRegion(regionId: Long): Result<List<ComunaDto>> = try {
+        val response = api.getComunasByRegion(regionId)
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun createComuna(name: String, regionId: Long): Result<ComunaDto> = try {
+        val region = RegionDto(regionId = regionId, name = "")
+        val newComuna = ComunaDto(
+            comunaId = null,
+            name = name,
+            region = region
+        )
+        val response = api.createComuna(newComuna)
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun updateComuna(comunaId: Long, name: String, regionId: Long): Result<ComunaDto> = try {
+        val region = RegionDto(regionId = regionId, name = "")
+        val updatedComuna = ComunaDto(
+            comunaId = comunaId,
+            name = name,
+            region = region
+        )
+        val response = api.updateComuna(comunaId, updatedComuna)
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun deleteComuna(comunaId: Long): Result<Unit> = try {
+        val response = api.deleteComuna(comunaId)
+        if (response.success) {
             Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
+        } else {
+            Result.failure(Exception(response.message))
         }
-    }
-
-    suspend fun deleteComuna(comuna: ComunaEntity): Result<Unit> {
-        return try {
-            comunaDao.delete(comuna)
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 }

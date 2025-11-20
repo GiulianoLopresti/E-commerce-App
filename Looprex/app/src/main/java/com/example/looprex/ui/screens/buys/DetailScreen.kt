@@ -136,8 +136,8 @@ fun DetailScreen(
 
                     ConfirmationDataField(label = "Calle", value = checkoutState.address!!.street)
                     ConfirmationDataField(label = "Número", value = checkoutState.address!!.number)
-                    ConfirmationDataField(label = "Comuna", value = checkoutState.comuna?.name ?: "")
-                    ConfirmationDataField(label = "Región", value = checkoutState.region?.name ?: "")
+                    ConfirmationDataField(label = "Comuna", value = checkoutState.address!!.comuna.name)  // Cambio aquí
+                    ConfirmationDataField(label = "Región", value = checkoutState.address!!.comuna.region.name)  // Cambio aquí
                 }
             }
         }

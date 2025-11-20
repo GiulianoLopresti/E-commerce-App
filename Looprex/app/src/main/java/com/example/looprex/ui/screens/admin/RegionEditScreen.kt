@@ -12,13 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.example.looprex.data.local.model.region.RegionEntity
 import com.example.looprex.ui.components.common.MainButton
 import com.example.looprex.ui.components.profile.EditableField
 import com.example.looprex.ui.viewmodel.admin.AdminViewModel
 import kotlinx.coroutines.launch
 
-// ========== REGION EDIT SCREEN ==========
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegionEditScreen(
@@ -105,15 +103,10 @@ fun RegionEditScreen(
                 onClick = {
                     if (validate()) {
                         scope.launch {
-                            val regionEntity = RegionEntity(
-                                regionId = region?.regionId ?: 0L,
-                                name = name.trim()
-                            )
-
                             val result = if (isNew) {
-                                viewModel.addRegion(regionEntity)
+                                viewModel.addRegion(name.trim())
                             } else {
-                                viewModel.updateRegion(regionEntity)
+                                viewModel.updateRegion(region!!.regionId!!, name.trim())
                             }
 
                             if (result.isSuccess) {
@@ -140,7 +133,7 @@ fun RegionEditScreen(
                         onClick = {
                             scope.launch {
                                 region?.let {
-                                    val result = viewModel.deleteRegion(it)
+                                    val result = viewModel.deleteRegion(it.regionId!!)
                                     if (result.isSuccess) {
                                         snackbarHostState.showSnackbar("Región eliminada")
                                         navController.popBackStack()

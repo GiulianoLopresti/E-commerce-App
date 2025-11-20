@@ -9,7 +9,7 @@ import com.example.looprex.data.remote.dto.UserDto
  * Repositorio que se comunica con la API Users.
  */
 class UserRepository(
-    private val api: UsersApi = RemoteModule.createUsersService(UsersApi::class.java)
+    private val api: UsersApi = RemoteModule.usersApi
 ) {
 
     // 1. Login

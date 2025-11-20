@@ -153,7 +153,7 @@ fun AddressScreen(
                     label = "Región",
                     selectedItem = uiState.regions.find { it.regionId == uiState.selectedRegionId },
                     items = uiState.regions,
-                    onItemSelected = { region -> viewModel.onRegionSelected(region.regionId) },
+                    onItemSelected = { region -> viewModel.onRegionSelected(region.regionId!!) },  // Agregar !!
                     itemLabel = { it.name },
                     isError = uiState.regionError != null,
                     errorText = uiState.regionError
@@ -164,7 +164,7 @@ fun AddressScreen(
                     label = "Comuna",
                     selectedItem = uiState.comunas.find { it.comunaId == uiState.selectedComunaId },
                     items = uiState.comunas,
-                    onItemSelected = { comuna -> viewModel.onComunaSelected(comuna.comunaId) },
+                    onItemSelected = { comuna -> viewModel.onComunaSelected(comuna.comunaId!!) },  // Agregar !!
                     itemLabel = { it.name },
                     isError = uiState.comunaError != null,
                     errorText = uiState.comunaError,
