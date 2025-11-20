@@ -67,7 +67,7 @@ fun RegisterScreen(
 
     RegisterContent(
         name = state.name,
-        lastName = state.lastName,
+        lastName = state.lastname,
         email = state.email,
         phone = state.phone,
         pass = state.pass,

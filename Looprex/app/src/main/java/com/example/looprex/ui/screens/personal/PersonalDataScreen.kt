@@ -105,10 +105,10 @@ fun PersonalDataScreen(
                 // Apellido
                 EditableField(
                     label = "Apellido",
-                    value = uiState.lastName,
+                    value = uiState.lastname,
                     onValueChange = viewModel::onLastNameChange,
-                    isError = uiState.lastNameError != null,
-                    errorText = uiState.lastNameError
+                    isError = uiState.lastnameError != null,
+                    errorText = uiState.lastnameError
                 )
 
                 // Teléfono
@@ -135,8 +135,7 @@ fun PersonalDataScreen(
                 // Botón Confirmar
                 MainButton(
                     text = "Confirmar",
-                    onClick = { viewModel.submitPersonalData(userId) },
-                    enabled = uiState.canSubmit,
+                    onClick = { viewModel.submitPersonalData(userId = userId) },
                     isLoading = uiState.isSubmitting
                 )
             }

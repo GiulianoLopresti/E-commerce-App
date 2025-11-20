@@ -8,7 +8,7 @@ import com.example.looprex.data.local.model.comuna.ComunaEntity
 import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.data.local.model.region.RegionEntity
 import com.example.looprex.data.local.model.status.StatusEntity
-import com.example.looprex.data.local.model.user.UserEntity
+import com.example.looprex.data.remote.dto.UserDto
 import com.example.looprex.data.repository.*
 import com.example.looprex.utils.DataEventBus
 import com.example.looprex.utils.ProductEvent
@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 data class AdminUiState(
     val products: List<ProductEntity> = emptyList(),
     val categories: List<CategoryEntity> = emptyList(),
-    val users: List<UserEntity> = emptyList(),
+    val users: List<UserDto> = emptyList(),
     val orders: List<BuyEntity> = emptyList(),
     val statuses: List<StatusEntity> = emptyList(),
     val regions: List<RegionEntity> = emptyList(),
@@ -59,7 +59,10 @@ class AdminViewModel(
             try {
                 val products = productRepository.getAllProducts()
                 val categories = categoryRepository.getAllCategories()
-                val users = userRepository.getAllUsers()
+                val users: List<UserDto> = userRepository.getAllUsers().fold(
+                    onSuccess = { it },
+                    onFailure = { emptyList() }
+                )
                 val orders = buyRepository.getAllBuys()
                 val statuses = statusRepository.getAllStatuses()
                 val regions = regionRepository.getAllRegions()

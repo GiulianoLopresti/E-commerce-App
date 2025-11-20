@@ -8,7 +8,7 @@ import com.example.looprex.data.local.model.comuna.ComunaEntity
 import com.example.looprex.data.local.model.detail.DetailEntity
 import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.data.local.model.region.RegionEntity
-import com.example.looprex.data.local.model.user.UserEntity
+import com.example.looprex.data.remote.dto.UserDto
 import com.example.looprex.data.repository.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class CheckoutUiState(
-    val user: UserEntity? = null,
+    val user: UserDto? = null,
     val address: AddressEntity? = null,
     val comuna: ComunaEntity? = null,
     val region: RegionEntity? = null,
@@ -31,7 +31,7 @@ data class CheckoutUiState(
     val finalSubtotal: Int = 0,
     val finalIva: Int = 0,
     val finalShipping: Int = 0,
-    val finalTotal: Int = 0
+    val finalTotal: Int = 0,
 )
 
 class CheckoutViewModel(
@@ -50,7 +50,17 @@ class CheckoutViewModel(
     fun loadUserData(userId: Long) {
         viewModelScope.launch {
             try {
-                val user = userRepository.getUserById(userId)
+                val userResult = userRepository.getUserById(userId)
+                val user = userResult.getOrNull()
+
+                if (user == null) {
+                    _uiState.update {
+                        it.copy(
+                            errorMsg = "Usuario no encontrado"
+                        )
+                    }
+                    return@launch
+                }
                 val addresses = addressRepository.getAddressesByUser(userId)
                 val address = addresses.firstOrNull()
 
@@ -59,7 +69,7 @@ class CheckoutViewModel(
 
                 val missing = mutableListOf<String>()
                 if (address == null) missing.add("Dirección")
-                if (user?.rut.isNullOrBlank()) missing.add("RUT")
+                if (user.rut.isBlank()) missing.add("RUT")
 
                 _uiState.update {
                     it.copy(
@@ -140,7 +150,7 @@ class CheckoutViewModel(
                     paymentMethod = state.selectedPaymentMethod,
                     statusId = 3L, // Pendiente
                     addressId = state.address.addressId,
-                    userId = state.user.userId
+                    userId = state.user.userId ?: 0L
                 )
 
                 val buyResult = buyRepository.insertBuy(buy)

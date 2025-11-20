@@ -23,7 +23,7 @@ import com.example.looprex.ui.components.common.cards.CartSummary
 import com.example.looprex.ui.viewmodel.cart.CartViewModel
 import com.example.looprex.ui.viewmodel.checkout.CheckoutViewModel
 import com.example.looprex.data.local.model.address.AddressEntity
-import com.example.looprex.data.local.model.user.UserEntity
+import com.example.looprex.data.remote.dto.UserDto
 import com.example.looprex.ui.components.state.LoadingOverlayWithProgress
 
 
@@ -239,7 +239,7 @@ private fun AddressSection(
 
 @Composable
 private fun PersonalDataSection(
-    user: UserEntity?,
+    user: UserDto?,
     hasMissingData: Boolean,
     onEdit: () -> Unit
 ) {
@@ -292,7 +292,7 @@ private fun PersonalDataSection(
                     value = user.rut.ifBlank { "No especificado" },
                     isError = user.rut.isBlank()
                 )
-                DataField(label = "Nombre completo", value = "${user.name} ${user.lastName}")
+                DataField(label = "Nombre completo", value = "${user.name} ${user.lastname}")
                 DataField(label = "Correo", value = user.email)
                 DataField(label = "Teléfono", value = user.phone)
             } else {

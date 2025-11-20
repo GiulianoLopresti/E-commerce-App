@@ -55,7 +55,7 @@ fun AppNavGraph(
     // Repositorios
     val productRepository = ProductRepository(db.productDao())
     val categoryRepository = CategoryRepository(db.categoryDao())
-    val userRepository = UserRepository(db.userDao())
+    val userRepository = UserRepository()
     val addressRepository = AddressRepository(db.addressDao())
     val comunaRepository = ComunaRepository(db.comunaDao())
     val regionRepository = RegionRepository(db.regionDao())

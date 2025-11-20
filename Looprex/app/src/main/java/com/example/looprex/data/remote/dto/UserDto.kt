@@ -1,43 +1,38 @@
-// data/remote/dto/UserDto.kt
 package com.example.looprex.data.remote.dto
 
+import com.google.gson.annotations.SerializedName
+
+/**
+ * DTO que representa un usuario en el backend.
+ */
 data class UserDto(
-    val id: Long = 0,
+    @SerializedName("userId")
+    val userId: Long? = null,
+
+    @SerializedName("rut")
     val rut: String,
+
+    @SerializedName("name")
     val name: String,
-    val lastName: String,
+
+    @SerializedName("lastname")
+    val lastname: String,
+
+    @SerializedName("email")
     val email: String,
+
+    @SerializedName("phone")
     val phone: String,
-    val roleId: Int,
-    val statusId: Long
-    // NO incluyas password aquí (no se devuelve del backend)
-)
 
-// data/remote/dto/RoleDto.kt
-data class RoleDto(
-    val id: Int,
-    val nombre: String
-)
+    @SerializedName("password")
+    val password: String? = null,
 
-// data/remote/dto/LoginRequest.kt
-data class LoginRequest(
-    val email: String,
-    val password: String
-)
+    @SerializedName("profilePhoto")
+    val profilePhoto: String? = null,
 
-// data/remote/dto/LoginResponse.kt
-data class LoginResponse(
-    val token: String,
-    val user: UserDto
-)
+    @SerializedName("role")
+    val role: RoleDto = RoleDto(roleId = 2, name = "USER"),
 
-// data/remote/dto/RegisterRequest.kt
-data class RegisterRequest(
-    val rut: String,
-    val name: String,
-    val lastName: String,
-    val email: String,
-    val phone: String,
-    val password: String,
-    val roleId: Int = 2 // Cliente por defecto
+    @SerializedName("statusId")
+    val statusId: Long = 1
 )

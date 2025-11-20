@@ -11,7 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
-import com.example.looprex.data.local.database.AppDatabase
+
 import com.example.looprex.data.repository.UserRepository
 import com.example.looprex.navigation.AppNavGraph
 import com.example.looprex.storage.SessionManager
@@ -39,9 +39,8 @@ fun AppRoot() {
     val context = LocalContext.current.applicationContext
 
     // Dependencias
-    val db = AppDatabase.getInstance(context)
-    val userDao = db.userDao()
-    val userRepository = UserRepository(userDao)
+    //val db = AppDatabase.getInstance(context)
+    val userRepository = UserRepository()
     val authViewModel: AuthViewModel = viewModel(
         factory = AuthViewModelFactory(userRepository)
     )

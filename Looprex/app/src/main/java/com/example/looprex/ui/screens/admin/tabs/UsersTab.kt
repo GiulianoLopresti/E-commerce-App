@@ -38,7 +38,7 @@ fun UsersTab(
                     modifier = Modifier.padding(16.dp)
                 ) {
                     Text(
-                        text = "${user.name} ${user.lastName}",
+                        text = "${user.name} ${user.lastname}",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )

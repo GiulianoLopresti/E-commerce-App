@@ -53,7 +53,7 @@ class SecurityViewModel(
             _uiState.update { it.copy(isLoading = true) }
 
             try {
-                val user = userRepository.getUserById(userId)
+                val user = userRepository.getUserById(userId).getOrNull()
                 if (user != null) {
                     _uiState.update {
                         it.copy(

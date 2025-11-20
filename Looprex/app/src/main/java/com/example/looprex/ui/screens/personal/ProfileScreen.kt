@@ -1,6 +1,7 @@
 package com.example.looprex.ui.screens.personal
 
 import android.net.Uri
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -190,7 +191,7 @@ fun ProfileScreen(
                 }
 
                 Text(
-                    text = "${uiState.user?.name ?: ""} ${uiState.user?.lastName ?: ""}",
+                    text = "${uiState.user?.name ?: ""} ${uiState.user?.lastname ?: ""}",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
@@ -202,8 +203,11 @@ fun ProfileScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    Log.d("ProfileScreen", "Usuario: ${uiState.user?.name}")
+                    Log.d("ProfileScreen", "Role: ${uiState.user?.role}")
+                    Log.d("ProfileScreen", "Role name: ${uiState.user?.role?.name}")
 
-                    if (uiState.user?.roleId == 1) {
+                    if (uiState.user?.role?.name == "ADMIN") {
                         ProfileMenuItem(
                             icon = Icons.Default.AdminPanelSettings,
                             title = "Administración",

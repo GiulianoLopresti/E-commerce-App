@@ -1,27 +1,99 @@
 package com.example.looprex.data.remote
 
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 
+/**
+ * Módulo singleton que configura Retrofit para comunicarse con los microservicios del backend.
+ *
+ * Proporciona instancias de Retrofit configuradas para cada microservicio:
+ * - MS1: Users (puerto 8081)
+ * - MS2: Geography (puerto 8082)
+ * - MS3: Products (puerto 8083)
+ * - MS4: Shopping (puerto 8084)
+ */
 object RemoteModule {
 
-    private const val BASE_URL = "http://10.0.2.2:8080/"
+    // ========== URLs DE LOS MICROSERVICIOS ==========
 
-    private val logging = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+    private const val BASE_URL_USERS = "https://t5nzwkjd-8081.brs.devtunnels.ms/"
+    private const val BASE_URL_GEOGRAPHY = "http://10.0.2.2:8082/"
+    private const val BASE_URL_PRODUCTS = "http://10.0.2.2:8083/"
+    private const val BASE_URL_SHOPPING = "http://10.0.2.2:8084/"
+
+    // ========== LOGGING INTERCEPTOR ==========
+    // Muestra los requests y responses en Logcat para debugging
+    private val loggingInterceptor = HttpLoggingInterceptor().apply {
+        level = HttpLoggingInterceptor.Level.BODY // Muestra todo (headers + body)
     }
 
-    private val okHttp = OkHttpClient.Builder()
-        .addInterceptor(logging)
+    // ========== CLIENTE HTTP ==========
+    // Configuración común para todos los microservicios
+    private val okHttpClient = OkHttpClient.Builder()
+        .addInterceptor(loggingInterceptor)
+        .connectTimeout(30, TimeUnit.SECONDS)    // Timeout de conexión
+        .readTimeout(30, TimeUnit.SECONDS)       // Timeout de lectura
+        .writeTimeout(30, TimeUnit.SECONDS)      // Timeout de escritura
         .build()
 
-    private val retrofit: Retrofit = Retrofit.Builder()
-        .baseUrl(BASE_URL)
-        .client(okHttp)
+    // ========== RETROFIT PARA USERS (MS1) ==========
+    private val retrofitUsers: Retrofit = Retrofit.Builder()
+        .baseUrl(BASE_URL_USERS)
+        .client(okHttpClient)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
-    fun <T> create(service: Class<T>): T = retrofit.create(service)
+    // ========== RETROFIT PARA GEOGRAPHY (MS2) ==========
+    private val retrofitGeography: Retrofit = Retrofit.Builder()
+        .baseUrl(BASE_URL_GEOGRAPHY)
+        .client(okHttpClient)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    // ========== RETROFIT PARA PRODUCTS (MS3) ==========
+    private val retrofitProducts: Retrofit = Retrofit.Builder()
+        .baseUrl(BASE_URL_PRODUCTS)
+        .client(okHttpClient)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    // ========== RETROFIT PARA SHOPPING (MS4) ==========
+    private val retrofitShopping: Retrofit = Retrofit.Builder()
+        .baseUrl(BASE_URL_SHOPPING)
+        .client(okHttpClient)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    // ========== FUNCIONES PARA CREAR SERVICIOS ==========
+
+    /**
+     * Crea una instancia del servicio API para Users
+     */
+    fun <T> createUsersService(service: Class<T>): T {
+        return retrofitUsers.create(service)
+    }
+
+    /**
+     * Crea una instancia del servicio API para Geography
+     */
+    fun <T> createGeographyService(service: Class<T>): T {
+        return retrofitGeography.create(service)
+    }
+
+    /**
+     * Crea una instancia del servicio API para Products
+     */
+    fun <T> createProductsService(service: Class<T>): T {
+        return retrofitProducts.create(service)
+    }
+
+    /**
+     * Crea una instancia del servicio API para Shopping
+     */
+    fun <T> createShoppingService(service: Class<T>): T {
+        return retrofitShopping.create(service)
+    }
 }

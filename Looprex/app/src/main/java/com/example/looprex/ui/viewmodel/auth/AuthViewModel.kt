@@ -9,7 +9,6 @@ import com.example.looprex.domain.validations.validateLastName
 import com.example.looprex.domain.validations.validateName
 import com.example.looprex.domain.validations.validatePhone
 import com.example.looprex.domain.validations.validateStrongPassword
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -29,7 +28,7 @@ data class LoginUiState(
 
 data class RegisterUiState(
     val name: String = "",
-    val lastName: String = "",
+    val lastname: String = "",
     val email: String = "",
     val phone: String = "",
     val pass: String = "",
@@ -91,6 +90,7 @@ class AuthViewModel(
             _login.update {
                 if (result.isSuccess) {
                     val user = result.getOrNull()
+
                     it.copy(
                         isSubmitting = false,
                         success = true,
@@ -131,7 +131,7 @@ class AuthViewModel(
     fun onLastNameChange(value: String) {
         val filtered = value.filter { it.isLetter() || it.isWhitespace() }
         _register.update {
-            it.copy(lastName = filtered, lastNameError = validateLastName(filtered))
+            it.copy(lastname = filtered, lastNameError = validateLastName(filtered))
         }
         recomputeRegisterCanSubmit()
     }
@@ -176,7 +176,7 @@ class AuthViewModel(
 
             val result = repository.register(
                 rut = "",
-                lastName = s.lastName.trim(),
+                lastname = s.lastname.trim(),
                 name = s.name.trim(),
                 email = s.email.trim(),
                 phone = s.phone.trim(),

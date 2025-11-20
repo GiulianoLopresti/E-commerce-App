@@ -7,7 +7,6 @@ import com.example.looprex.domain.validations.validateLastName
 import com.example.looprex.domain.validations.validateName
 import com.example.looprex.domain.validations.validatePhone
 import com.example.looprex.domain.validations.validateRut
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -16,12 +15,12 @@ import kotlinx.coroutines.launch
 data class PersonalDataUiState(
     val rut: String = "",
     val name: String = "",
-    val lastName: String = "",
+    val lastname: String = "",
     val phone: String = "",
 
     val rutError: String? = null,
     val nameError: String? = null,
-    val lastNameError: String? = null,
+    val lastnameError: String? = null,
     val phoneError: String? = null,
 
     val isLoading: Boolean = true,
@@ -40,8 +39,8 @@ class PersonalDataViewModel(
 
     private fun recomputeCanSubmit() {
         val s = _uiState.value
-        val noErrors = listOf(s.rutError, s.nameError, s.lastNameError, s.phoneError).all { it == null }
-        val filled = s.rut.isNotBlank() && s.name.isNotBlank() && s.lastName.isNotBlank() && s.phone.isNotBlank()
+        val noErrors = listOf(s.rutError, s.nameError, s.lastnameError, s.phoneError).all { it == null }
+        val filled = s.rut.isNotBlank() && s.name.isNotBlank() && s.lastname.isNotBlank() && s.phone.isNotBlank()
         _uiState.update { it.copy(canSubmit = noErrors && filled) }
     }
 
@@ -54,13 +53,13 @@ class PersonalDataViewModel(
             }
 
             try {
-                val user = userRepository.getUserById(userId)
+                val user = userRepository.getUserById(userId).getOrNull()
                 if (user != null) {
                     _uiState.update {
                         it.copy(
                             rut = user.rut,
                             name = user.name,
-                            lastName = user.lastName,
+                            lastname = user.lastname,
                             phone = user.phone,
                             isLoading = false
                         )
@@ -98,7 +97,7 @@ class PersonalDataViewModel(
     fun onLastNameChange(value: String) {
         val filtered = value.filter { it.isLetter() || it.isWhitespace() }
         _uiState.update {
-            it.copy(lastName = filtered, lastNameError = validateLastName(filtered))
+            it.copy(lastname = filtered, lastnameError = validateLastName(filtered))
         }
         recomputeCanSubmit()
     }
@@ -122,7 +121,7 @@ class PersonalDataViewModel(
                 userId = userId,
                 rut = s.rut.trim(),
                 name = s.name.trim(),
-                lastName = s.lastName.trim(),
+                lastname = s.lastname.trim(),
                 phone = s.phone.trim()
             )
 

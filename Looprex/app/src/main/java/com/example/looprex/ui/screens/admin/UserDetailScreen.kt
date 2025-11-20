@@ -3,9 +3,7 @@ package com.example.looprex.ui.screens.admin
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -127,7 +125,7 @@ fun UserDetailScreen(
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.height(12.dp))
-                            InfoRow("Nombre", "${user.name} ${user.lastName}")
+                            InfoRow("Nombre", "${user.name} ${user.lastname}")
                             InfoRow("RUT", user.rut.ifBlank { "Sin registrar" })
                             InfoRow("Email", user.email)
                             InfoRow("Teléfono", user.phone)

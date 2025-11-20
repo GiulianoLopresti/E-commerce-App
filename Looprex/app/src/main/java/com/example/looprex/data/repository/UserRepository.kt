@@ -1,155 +1,153 @@
 package com.example.looprex.data.repository
 
-import com.example.looprex.data.local.model.user.UserDao
-import com.example.looprex.data.local.model.user.UserEntity
+import com.example.looprex.data.remote.RemoteModule
+import com.example.looprex.data.remote.api.*
+import com.example.looprex.data.remote.dto.RoleDto
+import com.example.looprex.data.remote.dto.UserDto
 
+/**
+ * Repositorio que se comunica con la API Users.
+ */
 class UserRepository(
-    private val userDao: UserDao
+    private val api: UsersApi = RemoteModule.createUsersService(UsersApi::class.java)
 ) {
 
-    suspend fun login(email: String, password: String): Result<UserEntity> {
-        val user = userDao.getByEmail(email)
-        return if (user != null && user.password == password) {
-            Result.success(user)
+    // 1. Login
+    suspend fun login(email: String, password: String): Result<UserDto> = try {
+        val response = api.login(LoginRequest(email, password))
+        if (response.success && response.data != null) {
+            Result.success(response.data)
         } else {
-            Result.failure(IllegalArgumentException("Credenciales inválidas"))
+            Result.failure(Exception(response.message))
         }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
+    // 2. Register
     suspend fun register(
         rut: String,
         name: String,
-        lastName: String,
+        lastname: String,
         email: String,
         phone: String,
         password: String,
         roleId: Int = 2,
         statusId: Long = 1
-    ): Result<Long> {
-        val exists = userDao.getByEmail(email) != null
-        if (exists) {
-            return Result.failure(IllegalStateException("El correo ya está registrado"))
-        }
-
-        val id = userDao.insert(
-            UserEntity(
-                rut = rut,
-                name = name,
-                lastName = lastName,
-                email = email,
-                phone = phone,
-                password = password,
+    ): Result<Long> = try {
+        val newUser = UserDto(
+            userId = null,
+            rut = rut,
+            name = name,
+            lastname = lastname,
+            email = email,
+            phone = phone,
+            password = password,
+            profilePhoto = null,
+            role = RoleDto(
                 roleId = roleId,
-                statusId = statusId
-            )
+                name = if (roleId == 1) "ADMIN" else "USER"
+            ),
+            statusId = statusId
         )
-        return Result.success(id)
-    }
 
-    suspend fun getUserById(id: Long): UserEntity? {
-        return userDao.getById(id)
-    }
-
-    suspend fun updateUser(user: UserEntity): Result<Unit> {
-        return try {
-            userDao.update(user)
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
+        val response = api.register(newUser)
+        if (response.success && response.data != null) {
+            Result.success(response.data.userId?: 0)
+        } else {
+            Result.failure(Exception(response.message))
         }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
-    suspend fun getAllUsers(): List<UserEntity> {
-        return userDao.getAll()
+    // 3. Get by ID
+    suspend fun getUserById(id: Long): Result<UserDto> = try {
+        val response = api.getUserById(id)
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
+    // 4. Get all users
+    suspend fun getAllUsers(): Result<List<UserDto>> = try {
+        val response = api.getAllUsers()
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    // 5. Update personal data
     suspend fun updateUserPersonalData(
         userId: Long,
         rut: String,
         name: String,
-        lastName: String,
+        lastname: String,
         phone: String
-    ): Result<Unit> {
-        return try {
-            val user = userDao.getById(userId)
-            if (user == null) {
-                return Result.failure(IllegalArgumentException("Usuario no encontrado"))
-            }
-            val updatedUser = user.copy(
-                rut = rut,
-                name = name,
-                lastName = lastName,
-                phone = phone
-            )
-            userDao.update(updatedUser)
+    ): Result<Unit> = try {
+        val request = PersonalDataRequest(rut, name, lastname, phone)
+        val response = api.updatePersonalData(userId, request)
+        if (response.success) {
             Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
+        } else {
+            Result.failure(Exception(response.message))
         }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
-    suspend fun updateProfilePhoto(userId: Long, photoUri: String): Result<Unit> {
-        return try {
-            val user = userDao.getById(userId)
-            if (user == null) {
-                return Result.failure(IllegalArgumentException("Usuario no encontrado"))
-            }
-            val updatedUser = user.copy(profilePhoto = photoUri)
-            userDao.update(updatedUser)
+    // 6. Update profile photo
+    suspend fun updateProfilePhoto(userId: Long, photoUri: String): Result<Unit> = try {
+        val request = ProfilePhotoRequest(photoUri)
+        val response = api.updateProfilePhoto(userId, request)
+        if (response.success) {
             Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
+        } else {
+            Result.failure(Exception(response.message))
         }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
+    // 7. Update email
     suspend fun updateUserEmail(
         userId: Long,
         newEmail: String,
         currentPassword: String
-    ): Result<Unit> {
-        return try {
-            val user = userDao.getById(userId)
-            if (user == null) {
-                return Result.failure(IllegalArgumentException("Usuario no encontrado"))
-            }
-
-            if (user.password != currentPassword) {
-                return Result.failure(IllegalArgumentException("Contraseña actual incorrecta"))
-            }
-
-            val emailExists = userDao.getByEmail(newEmail)
-            if (emailExists != null && emailExists.userId != userId) {
-                return Result.failure(IllegalArgumentException("El correo ya está registrado"))
-            }
-
-            val updatedUser = user.copy(email = newEmail)
-            userDao.update(updatedUser)
+    ): Result<Unit> = try {
+        val request = EmailUpdateRequest(newEmail, currentPassword)
+        val response = api.updateEmail(userId, request)
+        if (response.success) {
             Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
+        } else {
+            Result.failure(Exception(response.message))
         }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
+    // 8. Update password
     suspend fun updateUserPassword(
         userId: Long,
         currentPassword: String,
         newPassword: String
-    ): Result<Unit> {
-        return try {
-            val user = userDao.getById(userId)
-            if (user == null) {
-                return Result.failure(IllegalArgumentException("Usuario no encontrado"))
-            }
-
-            if (user.password != currentPassword) {
-                return Result.failure(IllegalArgumentException("Contraseña actual incorrecta"))
-            }
-
-            val updatedUser = user.copy(password = newPassword)
-            userDao.update(updatedUser)
+    ): Result<Unit> = try {
+        val request = PasswordUpdateRequest(currentPassword, newPassword)
+        val response = api.updatePassword(userId, request)
+        if (response.success) {
             Result.success(Unit)
-            } catch (e: Exception) {
-            Result.failure(e)
+        } else {
+            Result.failure(Exception(response.message))
         }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 }

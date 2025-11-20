@@ -179,7 +179,7 @@ fun DetailScreen(
                     ConfirmationDataField(label = "Rut", value = checkoutState.user!!.rut)
                     ConfirmationDataField(
                         label = "Nombre completo",
-                        value = "${checkoutState.user!!.name} ${checkoutState.user!!.lastName}"
+                        value = "${checkoutState.user!!.name} ${checkoutState.user!!.lastname}"
                     )
                     ConfirmationDataField(label = "Correo", value = checkoutState.user!!.email)
                     ConfirmationDataField(label = "Teléfono", value = checkoutState.user!!.phone)
