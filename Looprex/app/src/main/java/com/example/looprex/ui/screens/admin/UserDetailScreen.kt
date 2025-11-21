@@ -305,7 +305,9 @@ private fun OrderCard(
                     DropdownMenuItem(
                         text = { Text(s.name) },
                         onClick = {
-                            viewModel.updateOrderStatus(order.buyId, s.statusId)
+                            s.statusId?.let { statusId ->
+                                viewModel.updateOrderStatus(order.buyId, statusId)
+                            }
                             showStatusMenu = false
                         }
                     )

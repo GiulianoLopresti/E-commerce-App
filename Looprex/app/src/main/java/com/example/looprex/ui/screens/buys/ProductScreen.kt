@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.looprex.R
 import com.example.looprex.data.local.model.product.ProductEntity
+import com.example.looprex.data.remote.dto.ProductDto
 import com.example.looprex.ui.components.common.AddButton
 import com.example.looprex.ui.viewmodel.cart.CartViewModel
 import com.example.looprex.utils.PriceFormatter
@@ -32,7 +33,7 @@ fun ProductScreen(
     productId: Long,
     navController: NavHostController,
     cartViewModel: CartViewModel,
-    onGetProduct: (Long) -> ProductEntity?
+    onGetProduct: (Long) -> ProductDto?
 ) {
     val product = remember(productId) { onGetProduct(productId) }
     val scope = rememberCoroutineScope()
@@ -69,7 +70,7 @@ fun ProductScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProductContent(
-    product: ProductEntity,
+    product: ProductDto,
     cartItemCount: Int,
     onBack: () -> Unit,
     onAddToCart: (Int) -> Unit,

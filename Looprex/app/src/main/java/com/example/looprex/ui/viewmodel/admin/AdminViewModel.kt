@@ -3,11 +3,11 @@ package com.example.looprex.ui.viewmodel.admin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.looprex.data.local.model.buy.BuyEntity
-import com.example.looprex.data.local.model.category.CategoryEntity
-import com.example.looprex.data.local.model.product.ProductEntity
-import com.example.looprex.data.local.model.status.StatusEntity
+import com.example.looprex.data.remote.dto.CategoryDto
 import com.example.looprex.data.remote.dto.ComunaDto
+import com.example.looprex.data.remote.dto.ProductDto
 import com.example.looprex.data.remote.dto.RegionDto
+import com.example.looprex.data.remote.dto.StatusDto
 import com.example.looprex.data.remote.dto.UserDto
 import com.example.looprex.data.repository.*
 import com.example.looprex.utils.DataEventBus
@@ -19,11 +19,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class AdminUiState(
-    val products: List<ProductEntity> = emptyList(),
-    val categories: List<CategoryEntity> = emptyList(),
+    val products: List<ProductDto> = emptyList(),
+    val categories: List<CategoryDto> = emptyList(),
+    val statuses: List<StatusDto> = emptyList(),
     val users: List<UserDto> = emptyList(),
     val orders: List<BuyEntity> = emptyList(),
-    val statuses: List<StatusEntity> = emptyList(),
     val regions: List<RegionDto> = emptyList(),
     val comunas: List<ComunaDto> = emptyList(),
 
@@ -36,9 +36,9 @@ data class AdminUiState(
 class AdminViewModel(
     private val productRepository: ProductRepository,
     private val categoryRepository: CategoryRepository,
+    private val statusRepository: StatusRepository,
     private val userRepository: UserRepository,
     private val buyRepository: BuyRepository,
-    private val statusRepository: StatusRepository,
     private val regionRepository: RegionRepository,
     private val comunaRepository: ComunaRepository,
     private val addressRepository: AddressRepository,
@@ -57,14 +57,19 @@ class AdminViewModel(
             _uiState.update { it.copy(isLoading = true, error = null) }
 
             try {
-                val products = productRepository.getAllProducts()
-                val categories = categoryRepository.getAllCategories()
+                val productsResult = productRepository.getAllProducts()
+                val products = productsResult.getOrElse { emptyList() }
+
+                val categoriesResult = categoryRepository.getAllCategories()
+                val categories = categoriesResult.getOrElse { emptyList() }
+
+                val statusesResult = statusRepository.getAllStatuses()
+                val statuses = statusesResult.getOrElse { emptyList() }
 
                 val usersResult = userRepository.getAllUsers()
                 val users = usersResult.getOrElse { emptyList() }
 
                 val orders = buyRepository.getAllBuys()
-                val statuses = statusRepository.getAllStatuses()
 
                 val regionsResult = regionRepository.getAllRegions()
                 val regions = regionsResult.getOrElse { emptyList() }
@@ -76,9 +81,9 @@ class AdminViewModel(
                     it.copy(
                         products = products,
                         categories = categories,
+                        statuses = statuses,
                         users = users,
                         orders = orders,
-                        statuses = statuses,
                         regions = regions,
                         comunas = comunas,
                         isLoading = false
@@ -97,15 +102,31 @@ class AdminViewModel(
     }
 
     // PRODUCTOS
-    suspend fun addProduct(product: ProductEntity): Result<Long> {
+    suspend fun addProduct(
+        name: String,
+        description: String,
+        price: Int,
+        stock: Int,
+        productPhoto: String?,
+        categoryId: Long,
+        statusId: Long
+    ): Result<ProductDto> {
         return try {
-            val result = productRepository.insertProduct(product)
+            val result = productRepository.createProduct(
+                name = name,
+                description = description,
+                price = price,
+                stock = stock,
+                productPhoto = productPhoto,
+                categoryId = categoryId,
+                statusId = statusId
+            )
             if (result.isSuccess) {
                 refreshProducts()
                 _uiState.update { it.copy(successMessage = "Producto añadido") }
 
-                result.getOrNull()?.let { productId ->
-                    DataEventBus.notifyProductChange(ProductEvent.Created(productId))
+                result.getOrNull()?.let { product ->
+                    DataEventBus.notifyProductChange(ProductEvent.Created(product.productId ?: 0L))
                 }
             }
             result
@@ -115,14 +136,32 @@ class AdminViewModel(
         }
     }
 
-    suspend fun updateProduct(product: ProductEntity): Result<Unit> {
+    suspend fun updateProduct(
+        productId: Long,
+        name: String,
+        description: String,
+        price: Int,
+        stock: Int,
+        productPhoto: String?,
+        categoryId: Long,
+        statusId: Long
+    ): Result<ProductDto> {
         return try {
-            val result = productRepository.updateProduct(product)
+            val result = productRepository.updateProduct(
+                productId = productId,
+                name = name,
+                description = description,
+                price = price,
+                stock = stock,
+                productPhoto = productPhoto,
+                categoryId = categoryId,
+                statusId = statusId
+            )
             if (result.isSuccess) {
                 refreshProducts()
                 _uiState.update { it.copy(successMessage = "Producto actualizado") }
 
-                DataEventBus.notifyProductChange(ProductEvent.Updated(product.productId))
+                DataEventBus.notifyProductChange(ProductEvent.Updated(productId))
             }
             result
         } catch (e: Exception) {
@@ -131,14 +170,14 @@ class AdminViewModel(
         }
     }
 
-    suspend fun deleteProduct(product: ProductEntity): Result<Unit> {
+    suspend fun deleteProduct(productId: Long): Result<Unit> {
         return try {
-            val result = productRepository.deleteProduct(product)
+            val result = productRepository.deleteProduct(productId)
             if (result.isSuccess) {
                 refreshProducts()
                 _uiState.update { it.copy(successMessage = "Producto eliminado") }
 
-                DataEventBus.notifyProductChange(ProductEvent.Deleted(product.productId))
+                DataEventBus.notifyProductChange(ProductEvent.Deleted(productId))
             }
             result
         } catch (e: Exception) {
@@ -150,7 +189,8 @@ class AdminViewModel(
     private fun refreshProducts() {
         viewModelScope.launch {
             try {
-                val products = productRepository.getAllProducts()
+                val productsResult = productRepository.getAllProducts()
+                val products = productsResult.getOrElse { emptyList() }
                 _uiState.update { it.copy(products = products) }
             } catch (e: Exception) {
                 _uiState.update { it.copy(error = e.message) }
@@ -159,15 +199,15 @@ class AdminViewModel(
     }
 
     // CATEGORÍAS
-    suspend fun addCategory(category: CategoryEntity): Result<Long> {
+    suspend fun addCategory(name: String): Result<CategoryDto> {
         return try {
-            val result = categoryRepository.insertCategory(category)
+            val result = categoryRepository.createCategory(name)
             if (result.isSuccess) {
                 refreshCategories()
                 _uiState.update { it.copy(successMessage = "Categoría añadida") }
 
-                result.getOrNull()?.let { categoryId ->
-                    DataEventBus.notifyCategoryChange(CategoryEvent.Created(categoryId))
+                result.getOrNull()?.let { category ->
+                    DataEventBus.notifyCategoryChange(CategoryEvent.Created(category.categoryId ?: 0L))
                 }
             }
             result
@@ -177,14 +217,14 @@ class AdminViewModel(
         }
     }
 
-    suspend fun updateCategory(category: CategoryEntity): Result<Unit> {
+    suspend fun updateCategory(categoryId: Long, name: String): Result<CategoryDto> {
         return try {
-            val result = categoryRepository.updateCategory(category)
+            val result = categoryRepository.updateCategory(categoryId, name)
             if (result.isSuccess) {
                 refreshCategories()
                 _uiState.update { it.copy(successMessage = "Categoría actualizada") }
 
-                DataEventBus.notifyCategoryChange(CategoryEvent.Updated(category.categoryId))
+                DataEventBus.notifyCategoryChange(CategoryEvent.Updated(categoryId))
             }
             result
         } catch (e: Exception) {
@@ -193,14 +233,14 @@ class AdminViewModel(
         }
     }
 
-    suspend fun deleteCategory(category: CategoryEntity): Result<Unit> {
+    suspend fun deleteCategory(categoryId: Long): Result<Unit> {
         return try {
-            val result = categoryRepository.deleteCategory(category)
+            val result = categoryRepository.deleteCategory(categoryId)
             if (result.isSuccess) {
                 refreshCategories()
                 _uiState.update { it.copy(successMessage = "Categoría eliminada") }
 
-                DataEventBus.notifyCategoryChange(CategoryEvent.Deleted(category.categoryId))
+                DataEventBus.notifyCategoryChange(CategoryEvent.Deleted(categoryId))
             }
             result
         } catch (e: Exception) {
@@ -212,7 +252,8 @@ class AdminViewModel(
     private fun refreshCategories() {
         viewModelScope.launch {
             try {
-                val categories = categoryRepository.getAllCategories()
+                val categoriesResult = categoryRepository.getAllCategories()
+                val categories = categoriesResult.getOrElse { emptyList() }
                 _uiState.update { it.copy(categories = categories) }
             } catch (e: Exception) {
                 _uiState.update { it.copy(error = e.message) }
@@ -220,7 +261,7 @@ class AdminViewModel(
         }
     }
 
-    // REGIONES
+    // REGIONES (sin cambios, ya usan DTOs)
     suspend fun addRegion(name: String): Result<RegionDto> {
         return try {
             val result = regionRepository.createRegion(name)
@@ -263,7 +304,7 @@ class AdminViewModel(
         }
     }
 
-    // COMUNAS
+    // COMUNAS (sin cambios, ya usan DTOs)
     suspend fun addComuna(name: String, regionId: Long): Result<ComunaDto> {
         return try {
             val result = comunaRepository.createComuna(name, regionId)
@@ -324,7 +365,7 @@ class AdminViewModel(
         }
     }
 
-    // ÓRDENES
+    // ÓRDENES (sin cambios)
     suspend fun getUserOrders(userId: Long): List<BuyEntity> {
         return buyRepository.getBuysByUser(userId)
     }
@@ -347,10 +388,18 @@ class AdminViewModel(
                         if (newStatusId == 5L) {
                             val details = detailRepository.getDetailsByBuy(orderId)
                             details.forEach { detail ->
-                                val product = productRepository.getProductById(detail.productId)
-                                product?.let {
-                                    val updatedProduct = it.copy(stock = it.stock + detail.quantity)
-                                    productRepository.updateProduct(updatedProduct)
+                                val productResult = productRepository.getProductById(detail.productId)
+                                productResult.getOrNull()?.let { product ->
+                                    productRepository.updateProduct(
+                                        productId = product.productId!!,
+                                        name = product.name,
+                                        description = product.description,
+                                        price = product.price,
+                                        stock = product.stock + detail.quantity,
+                                        productPhoto = product.productPhoto,
+                                        categoryId = product.categoryId,
+                                        statusId = product.statusId
+                                    )
                                 }
                             }
                             refreshProducts()

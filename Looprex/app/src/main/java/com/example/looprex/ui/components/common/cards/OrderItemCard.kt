@@ -1,7 +1,5 @@
 package com.example.looprex.ui.components.common.cards
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,28 +14,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.looprex.R
-import com.example.looprex.data.local.model.product.ProductEntity
+import com.example.looprex.data.remote.dto.StatusDto
 import com.example.looprex.utils.PriceFormatter
 
 @Composable
-fun OrderStatusBadge(status: String) {
-    val (backgroundColor, textColor, text) = when (status) {
-        "Pendiente" -> Triple(Color(0xFFFFA726), Color.White, "Pendiente")
-        "Completado" -> Triple(Color(0xFF66BB6A), Color.White, "Completado")
-        "En envío" -> Triple(Color(0xFF42A5F5), Color.White, "En envío")
-        "Cancelado" -> Triple(MaterialTheme.colorScheme.error, Color.White, "Cancelado")
-        else -> Triple(Color.Gray, Color.White, status)
+fun OrderStatusBadge(status: StatusDto) {
+    val (backgroundColor, textColor) = when (status.name) {
+        "Pendiente" -> Color(0xFFFFA726) to Color.White
+        "Completado" -> Color(0xFF66BB6A) to Color.White
+        "En envío" -> Color(0xFF42A5F5) to Color.White
+        "Cancelado" -> MaterialTheme.colorScheme.error to Color.White
+        else -> Color.Gray to Color.White
     }
-    Surface(color = backgroundColor, shape = RoundedCornerShape(30)) {
+
+    Surface(
+        color = backgroundColor,
+        shape = RoundedCornerShape(30)
+    ) {
         Text(
-            text = text,
+            text = status.name,
             color = textColor,
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -46,85 +44,9 @@ fun OrderStatusBadge(status: String) {
 }
 
 @Composable
-fun OrderItemCard(
-    buy: com.example.looprex.data.local.model.buy.BuyEntity,
-    statusString: String,
-    firstProduct: ProductEntity,
-    productCount: Int
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { expanded = !expanded },
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiary
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-
-            Image(
-                painter = painterResource(id = R.drawable.hardware),
-                contentDescription = firstProduct.name,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(150.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primary),
-                contentScale = ContentScale.Crop
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            OrderStatusBadge(status = statusString)
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = "N° de compra: ${buy.orderNumber}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSecondary
-            )
-
-            val dateFormat = java.text.SimpleDateFormat("dd 'de' MMMM 'de' yyyy", java.util.Locale("es", "ES"))
-            Text(
-                text = "Fecha: ${dateFormat.format(java.util.Date(buy.buyDate))}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSecondary
-            )
-
-            Text(
-                text = "Producto: ${firstProduct.name}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Text(
-                text = if (productCount > 1) "Productos: $productCount" else "Productos: 1",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSecondary
-            )
-
-            Text(
-                text = "Total: ${PriceFormatter.format(buy.total)}",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.secondary,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-            )
-        }
-    }
-}
-
-@Composable
 fun OrderItemCardDetailed(
     buy: com.example.looprex.data.local.model.buy.BuyEntity,
-    statusString: String,
+    status: StatusDto,
     products: List<com.example.looprex.ui.viewmodel.myOrders.ProductInOrder>
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -161,7 +83,7 @@ fun OrderItemCardDetailed(
                     )
                 }
 
-                OrderStatusBadge(status = statusString)
+                OrderStatusBadge(status = status)
             }
 
             Spacer(modifier = Modifier.height(16.dp))

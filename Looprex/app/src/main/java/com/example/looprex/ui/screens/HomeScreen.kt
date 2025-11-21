@@ -18,8 +18,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.example.looprex.data.local.model.category.CategoryEntity
-import com.example.looprex.data.local.model.product.ProductEntity
+import com.example.looprex.data.remote.dto.CategoryDto
+import com.example.looprex.data.remote.dto.ProductDto
 import com.example.looprex.ui.components.common.CategoryButton
 import com.example.looprex.ui.components.common.cards.ProductGridItem
 import com.example.looprex.ui.components.navigation.AppBottomBar
@@ -73,13 +73,13 @@ fun HomeScreen(
 private fun HomeContent(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    categories: List<CategoryEntity>,
+    categories: List<CategoryDto>,
     selectedCategoryId: Long?,
     onCategorySelected: (Long?) -> Unit,
-    products: List<ProductEntity>,
+    products: List<ProductDto>,
     isLoading: Boolean,
     error: String?,
-    onProductClick: (ProductEntity) -> Unit,
+    onProductClick: (ProductDto) -> Unit,
     currentRoute: String,
     onNavItemClick: (String) -> Unit,
     cartItemCount: Int
@@ -165,7 +165,7 @@ private fun HomeContent(
 
 @Composable
 private fun CategorySection(
-    categories: List<CategoryEntity>,
+    categories: List<CategoryDto>,
     selectedCategoryId: Long?,
     onCategorySelected: (Long?) -> Unit
 ) {
@@ -212,8 +212,8 @@ private fun CategorySection(
 
 @Composable
 private fun ProductsGrid(
-    products: List<ProductEntity>,
-    onProductClick: (ProductEntity) -> Unit
+    products: List<ProductDto>,
+    onProductClick: (ProductDto) -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth()

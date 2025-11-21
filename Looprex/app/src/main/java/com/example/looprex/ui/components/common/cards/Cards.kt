@@ -22,12 +22,13 @@ import androidx.compose.ui.unit.dp
 import com.example.looprex.R
 import com.example.looprex.ui.theme.LooprexTheme
 import com.example.looprex.data.local.model.product.ProductEntity
+import com.example.looprex.data.remote.dto.ProductDto
 import com.example.looprex.utils.PriceFormatter
 
 @Composable
 fun ProductGridItem(
-    product: ProductEntity,
-    onProductClick: (ProductEntity) -> Unit
+    product: ProductDto,
+    onProductClick: (ProductDto) -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -84,7 +85,7 @@ fun ProductGridItem(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CartItemCard(
-    product: ProductEntity,
+    product: ProductDto,
     quantity: Int,
     onQuantityChange: (Int) -> Unit,
     onRemove: () -> Unit

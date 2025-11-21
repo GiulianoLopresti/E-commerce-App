@@ -52,19 +52,25 @@ fun AppNavGraph(
     val context = LocalContext.current.applicationContext
     val db = AppDatabase.getInstance(context)
 
-    // Repositorios
-    val productRepository = ProductRepository(db.productDao())
-    val categoryRepository = CategoryRepository(db.categoryDao())
+    // ========== REPOSITORIOS ==========
+    // MS3 - Products
+    val productRepository = ProductRepository()
+    val categoryRepository = CategoryRepository()
+    val statusRepository = StatusRepository()
+
+    // MS1 - Users
     val userRepository = UserRepository()
+
+    // MS2 - Geography
     val addressRepository = AddressRepository()
     val comunaRepository = ComunaRepository()
     val regionRepository = RegionRepository()
+
+    // MS4 - Shopping
     val buyRepository = BuyRepository(db.buyDao())
     val detailRepository = DetailRepository(db.detailDao())
-    val statusRepository = StatusRepository(db.statusDao())
-    val roleRepository = RoleRepository(db.roleDao())
 
-    // ViewModels
+    // ========== VIEWMODELS ==========
     val productViewModel: ProductViewModel = viewModel(
         factory = ProductViewModelFactory(productRepository, categoryRepository)
     )

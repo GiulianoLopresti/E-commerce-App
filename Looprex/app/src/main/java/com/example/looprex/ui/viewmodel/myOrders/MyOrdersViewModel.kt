@@ -3,8 +3,8 @@ package com.example.looprex.ui.viewmodel.myOrders
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.looprex.data.local.model.buy.BuyEntity
-import com.example.looprex.data.local.model.product.ProductEntity
-import com.example.looprex.data.local.model.status.StatusEntity
+import com.example.looprex.data.remote.dto.ProductDto
+import com.example.looprex.data.remote.dto.StatusDto
 import com.example.looprex.data.repository.BuyRepository
 import com.example.looprex.data.repository.DetailRepository
 import com.example.looprex.data.repository.ProductRepository
@@ -15,14 +15,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class ProductInOrder(
-    val product: ProductEntity,
+    val product: ProductDto,
     val quantity: Int,
     val subtotal: Int
 )
 
 data class OrderItemWithDetails(
     val buy: BuyEntity,
-    val status: StatusEntity,
+    val status: StatusDto,
     val products: List<ProductInOrder>,
     val totalProducts: Int
 )
@@ -33,21 +33,22 @@ data class MyOrdersUiState(
     val error: String? = null
 )
 
-class MyOrdersViewModel (
+class MyOrdersViewModel(
     private val buyRepository: BuyRepository,
     private val detailRepository: DetailRepository,
     private val statusRepository: StatusRepository,
     private val productRepository: ProductRepository,
 ): ViewModel() {
-    private val _uiState = MutableStateFlow((MyOrdersUiState()))
+
+    private val _uiState = MutableStateFlow(MyOrdersUiState())
     val uiState: StateFlow<MyOrdersUiState> = _uiState
 
     fun loadOrders(userId: Long) {
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
-                isLoading = true,
-                error = null
+                    isLoading = true,
+                    error = null
                 )
             }
 
@@ -61,7 +62,9 @@ class MyOrdersViewModel (
                         if (details.isEmpty()) return@mapNotNull null
 
                         val productsInOrder = details.mapNotNull { detail ->
-                            val product = productRepository.getProductById(detail.productId)
+                            val productResult = productRepository.getProductById(detail.productId)
+                            val product = productResult.getOrNull()
+
                             if (product != null) {
                                 ProductInOrder(
                                     product = product,
@@ -71,7 +74,8 @@ class MyOrdersViewModel (
                             } else null
                         }
 
-                        val status = statusRepository.getStatusById(buy.statusId)
+                        val statusResult = statusRepository.getStatusById(buy.statusId)
+                        val status = statusResult.getOrNull()
 
                         if (status != null && productsInOrder.isNotEmpty()) {
                             OrderItemWithDetails(

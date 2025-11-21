@@ -2,6 +2,7 @@ package com.example.looprex.data.remote
 
 import com.example.looprex.data.remote.api.GeographyApi
 import com.example.looprex.data.remote.api.UsersApi
+import com.example.looprex.data.remote.api.ProductsApi
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -23,7 +24,7 @@ object RemoteModule {
 
     private const val BASE_URL_USERS = "https://t5nzwkjd-8081.brs.devtunnels.ms/"
     private const val BASE_URL_GEOGRAPHY = "https://t5nzwkjd-8082.brs.devtunnels.ms/api/"
-    private const val BASE_URL_PRODUCTS = "http://10.0.2.2:8083/"
+    private const val BASE_URL_PRODUCTS = "https://t5nzwkjd-8083.brs.devtunnels.ms/api/"
     private const val BASE_URL_SHOPPING = "http://10.0.2.2:8084/"
 
     // ========== LOGGING INTERCEPTOR ==========
@@ -105,5 +106,8 @@ object RemoteModule {
 
     val geographyApi: GeographyApi by lazy {
         createGeographyService(GeographyApi::class.java)
+    }
+    val productsApi: ProductsApi by lazy {
+        createProductsService(ProductsApi::class.java)
     }
 }

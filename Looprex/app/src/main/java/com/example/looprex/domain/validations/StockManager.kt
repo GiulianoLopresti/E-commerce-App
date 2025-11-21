@@ -1,6 +1,5 @@
 package com.example.looprex.domain.validations
 
-import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.data.repository.ProductRepository
 
 class StockManager(
@@ -8,7 +7,8 @@ class StockManager(
 ) {
 
     suspend fun checkStockAvailability(productId: Long, requestedQuantity: Int): StockCheckResult {
-        val product = productRepository.getProductById(productId)
+        val productResult = productRepository.getProductById(productId)
+        val product = productResult.getOrNull()
             ?: return StockCheckResult.ProductNotFound
 
         return when {
@@ -43,7 +43,8 @@ class StockManager(
 
     suspend fun reduceStock(productId: Long, quantity: Int): StockOperationResult {
         return try {
-            val product = productRepository.getProductById(productId)
+            val productResult = productRepository.getProductById(productId)
+            val product = productResult.getOrNull()
                 ?: return StockOperationResult.Failure("Producto no encontrado")
 
             if (product.stock < quantity) {
@@ -53,9 +54,17 @@ class StockManager(
             }
 
             val newStock = product.stock - quantity
-            val updatedProduct = product.copy(stock = newStock)
 
-            val result = productRepository.updateProduct(updatedProduct)
+            val result = productRepository.updateProduct(
+                productId = product.productId!!,
+                name = product.name,
+                description = product.description,
+                price = product.price,
+                stock = newStock,
+                productPhoto = product.productPhoto,
+                categoryId = product.categoryId,
+                statusId = product.statusId
+            )
 
             if (result.isSuccess) {
                 StockOperationResult.Success(newStock)
@@ -71,13 +80,22 @@ class StockManager(
 
     suspend fun increaseStock(productId: Long, quantity: Int): StockOperationResult {
         return try {
-            val product = productRepository.getProductById(productId)
+            val productResult = productRepository.getProductById(productId)
+            val product = productResult.getOrNull()
                 ?: return StockOperationResult.Failure("Producto no encontrado")
 
             val newStock = product.stock + quantity
-            val updatedProduct = product.copy(stock = newStock)
 
-            val result = productRepository.updateProduct(updatedProduct)
+            val result = productRepository.updateProduct(
+                productId = product.productId!!,
+                name = product.name,
+                description = product.description,
+                price = product.price,
+                stock = newStock,
+                productPhoto = product.productPhoto,
+                categoryId = product.categoryId,
+                statusId = product.statusId
+            )
 
             if (result.isSuccess) {
                 StockOperationResult.Success(newStock)
@@ -99,7 +117,16 @@ class StockManager(
             return BulkStockOperationResult.ValidationFailed(validationResult.errors)
         }
 
-        // 2. Intentar actualizar todos
+        // 2. GUARDAR los stocks originales ANTES de modificar
+        val originalStocks = mutableMapOf<Long, Int>()
+        items.keys.forEach { productId ->
+            val productResult = productRepository.getProductById(productId)
+            productResult.getOrNull()?.let { product ->
+                originalStocks[productId] = product.stock
+            }
+        }
+
+        // 3. Intentar actualizar todos
         val failures = mutableListOf<String>()
         val updated = mutableListOf<Pair<Long, Int>>()
 
@@ -112,8 +139,8 @@ class StockManager(
                 }
                 is StockOperationResult.Failure -> {
                     failures.add("Producto $productId: ${result.message}")
-                    // Si falla, revertir los cambios
-                    revertStockChanges(updated)
+                    // Si falla, revertir usando los stocks originales guardados
+                    revertStockChanges(updated, originalStocks)
                     return BulkStockOperationResult.Failed(failures)
                 }
             }
@@ -122,13 +149,26 @@ class StockManager(
         return BulkStockOperationResult.Success(updated)
     }
 
-    private suspend fun revertStockChanges(changes: List<Pair<Long, Int>>) {
+    private suspend fun revertStockChanges(
+        changes: List<Pair<Long, Int>>,
+        originalStocks: Map<Long, Int>
+    ) {
         changes.forEach { (productId, _) ->
-            // Recargar el producto y restaurar el stock original
-            val product = productRepository.getProductById(productId)
-            product?.let {
-                // Aquí idealmente deberías tener el stock original guardado
-                // Por ahora solo incrementamos lo que decrementamos
+            val originalStock = originalStocks[productId] ?: return@forEach
+
+            val productResult = productRepository.getProductById(productId)
+            productResult.getOrNull()?.let { product ->
+                // RESTAURAR el stock al valor original
+                productRepository.updateProduct(
+                    productId = product.productId!!,
+                    name = product.name,
+                    description = product.description,
+                    price = product.price,
+                    stock = originalStock,
+                    productPhoto = product.productPhoto,
+                    categoryId = product.categoryId,
+                    statusId = product.statusId
+                )
             }
         }
     }

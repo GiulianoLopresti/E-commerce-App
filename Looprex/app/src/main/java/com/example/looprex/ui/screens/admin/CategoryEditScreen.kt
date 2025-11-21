@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.example.looprex.data.local.model.category.CategoryEntity
 import com.example.looprex.ui.components.common.MainButton
 import com.example.looprex.ui.components.profile.EditableField
 import com.example.looprex.ui.viewmodel.admin.AdminViewModel
@@ -104,15 +103,10 @@ fun CategoryEditScreen(
                 onClick = {
                     if (validate()) {
                         scope.launch {
-                            val categoryEntity = CategoryEntity(
-                                categoryId = category?.categoryId ?: 0L,
-                                name = name.trim()
-                            )
-
                             val result = if (isNew) {
-                                viewModel.addCategory(categoryEntity)
+                                viewModel.addCategory(name.trim())
                             } else {
-                                viewModel.updateCategory(categoryEntity)
+                                viewModel.updateCategory(category!!.categoryId!!, name.trim())
                             }
 
                             if (result.isSuccess) {
@@ -133,22 +127,27 @@ fun CategoryEditScreen(
             AlertDialog(
                 onDismissRequest = { showDeleteDialog = false },
                 title = { Text("Eliminar Categoría") },
-                text = { Text("¿Estás seguro? Los productos de esta categoría quedarán sin categoría.") },
+                text = { Text("¿Estás seguro? No se puede eliminar una categoría que tenga productos asociados.") },
                 confirmButton = {
                     TextButton(
                         onClick = {
                             scope.launch {
                                 category?.let {
-                                    val result = viewModel.deleteCategory(it)
+                                    val result = viewModel.deleteCategory(it.categoryId!!)
+
+                                    showDeleteDialog = false
+
                                     if (result.isSuccess) {
                                         snackbarHostState.showSnackbar("Categoría eliminada")
                                         navController.popBackStack()
                                     } else {
-                                        snackbarHostState.showSnackbar("Error al eliminar")
+                                        snackbarHostState.showSnackbar(
+                                            message = result.exceptionOrNull()?.message ?: "Error al eliminar",
+                                            duration = SnackbarDuration.Long
+                                        )
                                     }
                                 }
                             }
-                            showDeleteDialog = false
                         }
                     ) {
                         Text("Eliminar", color = MaterialTheme.colorScheme.error)

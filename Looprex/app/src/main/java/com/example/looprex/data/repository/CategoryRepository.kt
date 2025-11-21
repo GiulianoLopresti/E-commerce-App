@@ -1,44 +1,66 @@
 package com.example.looprex.data.repository
 
-import com.example.looprex.data.local.model.category.CategoryDao
-import com.example.looprex.data.local.model.category.CategoryEntity
+import com.example.looprex.data.remote.RemoteModule
+import com.example.looprex.data.remote.dto.CategoryDto
 
-class CategoryRepository(
-    private val categoryDao: CategoryDao
-) {
+class CategoryRepository {
 
-    suspend fun getAllCategories(): List<CategoryEntity> {
-        return categoryDao.getAll()
-    }
+    private val api = RemoteModule.productsApi
 
-    suspend fun getCategoryById(id: Long): CategoryEntity? {
-        return categoryDao.getById(id)
-    }
-
-    suspend fun insertCategory(category: CategoryEntity): Result<Long> {
-        return try {
-            val id = categoryDao.insert(category)
-            Result.success(id)
-        } catch (e: Exception) {
-            Result.failure(e)
+    suspend fun getAllCategories(): Result<List<CategoryDto>> = try {
+        val response = api.getAllCategories()
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
         }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 
-    suspend fun updateCategory(category: CategoryEntity): Result<Unit> {
-        return try {
-            categoryDao.update(category)
+    suspend fun getCategoryById(categoryId: Long): Result<CategoryDto> = try {
+        val response = api.getCategoryById(categoryId)
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun createCategory(name: String): Result<CategoryDto> = try {
+        val newCategory = CategoryDto(categoryId = null, name = name)
+        val response = api.createCategory(newCategory)
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun updateCategory(categoryId: Long, name: String): Result<CategoryDto> = try {
+        val updatedCategory = CategoryDto(categoryId = categoryId, name = name)
+        val response = api.updateCategory(categoryId, updatedCategory)
+        if (response.success && response.data != null) {
+            Result.success(response.data)
+        } else {
+            Result.failure(Exception(response.message))
+        }
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun deleteCategory(categoryId: Long): Result<Unit> = try {
+        val response = api.deleteCategory(categoryId)
+        if (response.success) {
             Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
+        } else {
+            Result.failure(Exception(response.message))
         }
-    }
-
-    suspend fun deleteCategory(category: CategoryEntity): Result<Unit> {
-        return try {
-            categoryDao.delete(category)
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 }

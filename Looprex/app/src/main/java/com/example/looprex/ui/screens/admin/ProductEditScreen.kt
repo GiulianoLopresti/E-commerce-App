@@ -14,7 +14,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.ui.components.common.MainButton
 import com.example.looprex.ui.components.common.inputs.DropdownField
 import com.example.looprex.ui.components.profile.EditableField
@@ -160,21 +159,27 @@ fun ProductEditScreen(
                 onClick = {
                     if (validate()) {
                         scope.launch {
-                            val productEntity = ProductEntity(
-                                productId = product?.productId ?: 0L,
-                                name = name.trim(),
-                                description = description.trim(),
-                                price = price.toInt(),
-                                stock = stock.toInt(),
-                                categoryId = selectedCategoryId!!,
-                                statusId = product?.statusId ?: 1L,
-                                productPhoto = product?.productPhoto
-                            )
-
                             val result = if (isNew) {
-                                viewModel.addProduct(productEntity)
+                                viewModel.addProduct(
+                                    name = name.trim(),
+                                    description = description.trim(),
+                                    price = price.toInt(),
+                                    stock = stock.toInt(),
+                                    productPhoto = null,
+                                    categoryId = selectedCategoryId!!,
+                                    statusId = 1L // Activo por defecto
+                                )
                             } else {
-                                viewModel.updateProduct(productEntity)
+                                viewModel.updateProduct(
+                                    productId = product!!.productId!!,
+                                    name = name.trim(),
+                                    description = description.trim(),
+                                    price = price.toInt(),
+                                    stock = stock.toInt(),
+                                    productPhoto = product.productPhoto,
+                                    categoryId = selectedCategoryId!!,
+                                    statusId = product.statusId
+                                )
                             }
 
                             if (result.isSuccess) {
@@ -201,7 +206,7 @@ fun ProductEditScreen(
                         onClick = {
                             scope.launch {
                                 product?.let {
-                                    val result = viewModel.deleteProduct(it)
+                                    val result = viewModel.deleteProduct(it.productId!!)
                                     if (result.isSuccess) {
                                         snackbarHostState.showSnackbar("Producto eliminado")
                                         navController.popBackStack()

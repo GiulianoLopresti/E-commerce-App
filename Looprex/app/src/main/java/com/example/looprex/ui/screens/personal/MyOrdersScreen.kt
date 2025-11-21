@@ -120,8 +120,8 @@ fun MyOrdersScreen(
                     items(uiState.orders) { orderItem ->
                         OrderItemCardDetailed(
                             buy = orderItem.buy,
-                            statusString = orderItem.status.name,
-                            products = orderItem.products // 👈 PASA TODOS LOS PRODUCTOS
+                            status = orderItem.status,
+                            products = orderItem.products
                         )
                     }
                 }

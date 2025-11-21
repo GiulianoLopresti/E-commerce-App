@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.looprex.data.local.model.buy.BuyEntity
 import com.example.looprex.data.local.model.detail.DetailEntity
-import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.data.remote.dto.AddressDto
+import com.example.looprex.data.remote.dto.ProductDto
 import com.example.looprex.data.remote.dto.UserDto
 import com.example.looprex.data.repository.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -84,7 +84,7 @@ class CheckoutViewModel(
     }
 
     fun placeOrder(
-        cartItems: Map<Long, ProductEntity>,
+        cartItems: Map<Long, ProductDto>,
         quantities: Map<Long, Int>,
         subtotal: Int,
         iva: Int,
@@ -201,13 +201,14 @@ class CheckoutViewModel(
     }
 
     private suspend fun validateStock(
-        cartItems: Map<Long, ProductEntity>,
+        cartItems: Map<Long, ProductDto>,
         quantities: Map<Long, Int>
     ): StockValidationResult {
         cartItems.forEach { (productId, cartProduct) ->
             val quantity = quantities[productId] ?: 0
 
-            val currentProduct = productRepository.getProductById(productId)
+            val currentProductResult = productRepository.getProductById(productId)
+            val currentProduct = currentProductResult.getOrNull()
 
             if (currentProduct == null) {
                 return StockValidationResult(
@@ -229,7 +230,7 @@ class CheckoutViewModel(
 
     private suspend fun createDetailsAndUpdateStock(
         buyId: Long,
-        cartItems: Map<Long, ProductEntity>,
+        cartItems: Map<Long, ProductDto>,
         quantities: Map<Long, Int>
     ): Result<Unit> {
         return try {
@@ -248,16 +249,24 @@ class CheckoutViewModel(
 
                 detailRepository.insertDetail(detail)
 
-                val currentProduct = productRepository.getProductById(productId)
-                currentProduct?.let {
-                    val newStock = it.stock - quantity
+                val currentProductResult = productRepository.getProductById(productId)
+                currentProductResult.getOrNull()?.let { currentProduct ->
+                    val newStock = currentProduct.stock - quantity
 
                     if (newStock < 0) {
-                        throw IllegalStateException("Stock negativo para producto: ${it.name}")
+                        throw IllegalStateException("Stock negativo para producto: ${currentProduct.name}")
                     }
 
-                    val updatedProduct = it.copy(stock = newStock)
-                    productRepository.updateProduct(updatedProduct)
+                    productRepository.updateProduct(
+                        productId = currentProduct.productId!!,
+                        name = currentProduct.name,
+                        description = currentProduct.description,
+                        price = currentProduct.price,
+                        stock = newStock,
+                        productPhoto = currentProduct.productPhoto,
+                        categoryId = currentProduct.categoryId,
+                        statusId = currentProduct.statusId
+                    )
                 }
             }
             Result.success(Unit)

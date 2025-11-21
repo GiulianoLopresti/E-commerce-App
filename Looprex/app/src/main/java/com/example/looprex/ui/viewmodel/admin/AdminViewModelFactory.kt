@@ -22,9 +22,9 @@ class AdminViewModelFactory(
             return AdminViewModel(
                 productRepository,
                 categoryRepository,
+                statusRepository,
                 userRepository,
                 buyRepository,
-                statusRepository,
                 regionRepository,
                 comunaRepository,
                 addressRepository,
