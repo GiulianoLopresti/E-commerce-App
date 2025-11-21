@@ -67,8 +67,8 @@ fun AppNavGraph(
     val regionRepository = RegionRepository()
 
     // MS4 - Shopping
-    val buyRepository = BuyRepository(db.buyDao())
-    val detailRepository = DetailRepository(db.detailDao())
+    val buyRepository = BuyRepository()
+    val detailRepository = DetailRepository()
 
     // ========== VIEWMODELS ==========
     val productViewModel: ProductViewModel = viewModel(

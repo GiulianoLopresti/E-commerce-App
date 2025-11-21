@@ -15,7 +15,6 @@ import androidx.navigation.NavHostController
 import com.example.looprex.ui.components.common.MainButton
 import com.example.looprex.ui.components.profile.EditableField
 import com.example.looprex.ui.viewmodel.admin.AdminViewModel
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,7 +24,6 @@ fun RegionEditScreen(
     regionId: String
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val isNew = regionId == "new"
@@ -40,6 +38,19 @@ fun RegionEditScreen(
     fun validate(): Boolean {
         nameError = if (name.isBlank()) "El nombre es obligatorio" else null
         return nameError == null
+    }
+
+    LaunchedEffect(uiState.successMessage) {
+        uiState.successMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            navController.popBackStack()
+        }
+    }
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let {
+            snackbarHostState.showSnackbar(it)
+        }
     }
 
     Scaffold(
@@ -102,21 +113,10 @@ fun RegionEditScreen(
                 text = if (isNew) "Crear Región" else "Guardar Cambios",
                 onClick = {
                     if (validate()) {
-                        scope.launch {
-                            val result = if (isNew) {
-                                viewModel.addRegion(name.trim())
-                            } else {
-                                viewModel.updateRegion(region!!.regionId!!, name.trim())
-                            }
-
-                            if (result.isSuccess) {
-                                snackbarHostState.showSnackbar(
-                                    if (isNew) "Región creada" else "Región actualizada"
-                                )
-                                navController.popBackStack()
-                            } else {
-                                snackbarHostState.showSnackbar("Error: ${result.exceptionOrNull()?.message}")
-                            }
+                        if (isNew) {
+                            viewModel.addRegion(name.trim())
+                        } else {
+                            viewModel.updateRegion(region!!.regionId!!, name.trim())
                         }
                     }
                 }
@@ -131,16 +131,8 @@ fun RegionEditScreen(
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            scope.launch {
-                                region?.let {
-                                    val result = viewModel.deleteRegion(it.regionId!!)
-                                    if (result.isSuccess) {
-                                        snackbarHostState.showSnackbar("Región eliminada")
-                                        navController.popBackStack()
-                                    } else {
-                                        snackbarHostState.showSnackbar("Error al eliminar")
-                                    }
-                                }
+                            region?.regionId?.let { regionId ->
+                                viewModel.deleteRegion(regionId)
                             }
                             showDeleteDialog = false
                         }

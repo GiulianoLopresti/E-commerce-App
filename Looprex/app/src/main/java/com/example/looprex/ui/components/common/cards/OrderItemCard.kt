@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.looprex.data.remote.dto.BuyDto
 import com.example.looprex.data.remote.dto.StatusDto
 import com.example.looprex.utils.PriceFormatter
 
@@ -45,7 +46,7 @@ fun OrderStatusBadge(status: StatusDto) {
 
 @Composable
 fun OrderItemCardDetailed(
-    buy: com.example.looprex.data.local.model.buy.BuyEntity,
+    buy: BuyDto,
     status: StatusDto,
     products: List<com.example.looprex.ui.viewmodel.myOrders.ProductInOrder>
 ) {

@@ -1,7 +1,7 @@
 package com.example.looprex.data.remote.api
 
 import com.example.looprex.data.remote.dto.AddressDto
-import com.example.looprex.data.remote.dto.ApiResponse
+import com.example.looprex.data.remote.api.ApiResponse
 import com.example.looprex.data.remote.dto.ComunaDto
 import com.example.looprex.data.remote.dto.RegionDto
 import retrofit2.http.*

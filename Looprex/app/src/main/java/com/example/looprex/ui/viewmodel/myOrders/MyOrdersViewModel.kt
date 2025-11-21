@@ -2,7 +2,7 @@ package com.example.looprex.ui.viewmodel.myOrders
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.looprex.data.local.model.buy.BuyEntity
+import com.example.looprex.data.remote.dto.BuyDto
 import com.example.looprex.data.remote.dto.ProductDto
 import com.example.looprex.data.remote.dto.StatusDto
 import com.example.looprex.data.repository.BuyRepository
@@ -21,7 +21,7 @@ data class ProductInOrder(
 )
 
 data class OrderItemWithDetails(
-    val buy: BuyEntity,
+    val buy: BuyDto,
     val status: StatusDto,
     val products: List<ProductInOrder>,
     val totalProducts: Int
@@ -53,11 +53,13 @@ class MyOrdersViewModel(
             }
 
             try {
-                val buys = buyRepository.getBuysByUser(userId)
+                val buysResult = buyRepository.getBuysByUser(userId)
+                val buys = buysResult.getOrElse { emptyList() }
 
                 val orders = buys.mapNotNull { buy ->
                     try {
-                        val details = detailRepository.getDetailsByBuy(buy.buyId)
+                        val detailsResult = detailRepository.getDetailsByBuy(buy.buyId ?: 0L)
+                        val details = detailsResult.getOrElse { emptyList() }
 
                         if (details.isEmpty()) return@mapNotNull null
 

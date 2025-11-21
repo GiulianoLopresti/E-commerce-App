@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.example.looprex.data.remote.dto.BuyDto
+import com.example.looprex.data.remote.dto.DetailDto
 import com.example.looprex.ui.components.state.LoadingState
 import com.example.looprex.ui.viewmodel.admin.AdminViewModel
 import com.example.looprex.utils.PriceFormatter
@@ -29,7 +31,7 @@ fun UserDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    var orders by remember { mutableStateOf(emptyList<com.example.looprex.data.local.model.buy.BuyEntity>()) }
+    var orders by remember { mutableStateOf(emptyList<BuyDto>()) }
     var address by remember { mutableStateOf<com.example.looprex.data.remote.dto.AddressDto?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -231,16 +233,18 @@ private fun InfoRow(label: String, value: String) {
 
 @Composable
 private fun OrderCard(
-    order: com.example.looprex.data.local.model.buy.BuyEntity,
+    order: BuyDto,
     uiState: com.example.looprex.ui.viewmodel.admin.AdminUiState,
     viewModel: AdminViewModel,
     scope: kotlinx.coroutines.CoroutineScope
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var details by remember { mutableStateOf(emptyList<com.example.looprex.data.local.model.detail.DetailEntity>()) }
+    var details by remember { mutableStateOf(emptyList<DetailDto>()) }
 
     LaunchedEffect(order.buyId) {
-        details = viewModel.getOrderDetails(order.buyId)
+        order.buyId?.let { buyId ->
+            details = viewModel.getOrderDetails(buyId)
+        }
     }
 
     val status = uiState.statuses.find { it.statusId == order.statusId }
@@ -306,7 +310,9 @@ private fun OrderCard(
                         text = { Text(s.name) },
                         onClick = {
                             s.statusId?.let { statusId ->
-                                viewModel.updateOrderStatus(order.buyId, statusId)
+                                order.buyId?.let { buyId ->
+                                    viewModel.updateOrderStatus(buyId, statusId)
+                                }
                             }
                             showStatusMenu = false
                         }

@@ -2,9 +2,9 @@ package com.example.looprex.ui.viewmodel.checkout
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.looprex.data.local.model.buy.BuyEntity
-import com.example.looprex.data.local.model.detail.DetailEntity
 import com.example.looprex.data.remote.dto.AddressDto
+import com.example.looprex.data.remote.dto.BuyDto
+import com.example.looprex.data.remote.dto.DetailDto
 import com.example.looprex.data.remote.dto.ProductDto
 import com.example.looprex.data.remote.dto.UserDto
 import com.example.looprex.data.repository.*
@@ -130,7 +130,7 @@ class CheckoutViewModel(
 
                 val orderNumber = generateOrderNumber()
 
-                val buy = BuyEntity(
+                val buy = BuyDto(
                     orderNumber = orderNumber,
                     buyDate = System.currentTimeMillis(),
                     subtotal = subtotal,
@@ -239,7 +239,7 @@ class CheckoutViewModel(
 
                 if (quantity <= 0) return@forEach
 
-                val detail = DetailEntity(
+                val detail = DetailDto(
                     buyId = buyId,
                     productId = productId,
                     quantity = quantity,

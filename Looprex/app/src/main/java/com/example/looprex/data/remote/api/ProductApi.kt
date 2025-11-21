@@ -1,6 +1,6 @@
 package com.example.looprex.data.remote.api
 
-import com.example.looprex.data.remote.dto.ApiResponse
+import com.example.looprex.data.remote.api.ApiResponse
 import com.example.looprex.data.remote.dto.CategoryDto
 import com.example.looprex.data.remote.dto.ProductDto
 import com.example.looprex.data.remote.dto.StatusDto

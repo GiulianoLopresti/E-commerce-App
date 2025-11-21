@@ -60,6 +60,19 @@ fun ProductEditScreen(
         return listOf(nameError, priceError, stockError, categoryError).all { it == null }
     }
 
+    LaunchedEffect(uiState.successMessage) {
+        uiState.successMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            navController.popBackStack()
+        }
+    }
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let {
+            snackbarHostState.showSnackbar(it)
+        }
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -158,38 +171,27 @@ fun ProductEditScreen(
                 text = if (isNew) "Crear Producto" else "Guardar Cambios",
                 onClick = {
                     if (validate()) {
-                        scope.launch {
-                            val result = if (isNew) {
-                                viewModel.addProduct(
-                                    name = name.trim(),
-                                    description = description.trim(),
-                                    price = price.toInt(),
-                                    stock = stock.toInt(),
-                                    productPhoto = null,
-                                    categoryId = selectedCategoryId!!,
-                                    statusId = 1L // Activo por defecto
-                                )
-                            } else {
-                                viewModel.updateProduct(
-                                    productId = product!!.productId!!,
-                                    name = name.trim(),
-                                    description = description.trim(),
-                                    price = price.toInt(),
-                                    stock = stock.toInt(),
-                                    productPhoto = product.productPhoto,
-                                    categoryId = selectedCategoryId!!,
-                                    statusId = product.statusId
-                                )
-                            }
-
-                            if (result.isSuccess) {
-                                snackbarHostState.showSnackbar(
-                                    if (isNew) "Producto creado" else "Producto actualizado"
-                                )
-                                navController.popBackStack()
-                            } else {
-                                snackbarHostState.showSnackbar("Error: ${result.exceptionOrNull()?.message}")
-                            }
+                        if (isNew) {
+                            viewModel.addProduct(
+                                name = name.trim(),
+                                description = description.trim(),
+                                price = price.toInt(),
+                                stock = stock.toInt(),
+                                productPhoto = null,
+                                categoryId = selectedCategoryId!!,
+                                statusId = 1L
+                            )
+                        } else {
+                            viewModel.updateProduct(
+                                productId = product!!.productId!!,
+                                name = name.trim(),
+                                description = description.trim(),
+                                price = price.toInt(),
+                                stock = stock.toInt(),
+                                productPhoto = product.productPhoto,
+                                categoryId = selectedCategoryId!!,
+                                statusId = product.statusId
+                            )
                         }
                     }
                 }
@@ -204,16 +206,8 @@ fun ProductEditScreen(
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            scope.launch {
-                                product?.let {
-                                    val result = viewModel.deleteProduct(it.productId!!)
-                                    if (result.isSuccess) {
-                                        snackbarHostState.showSnackbar("Producto eliminado")
-                                        navController.popBackStack()
-                                    } else {
-                                        snackbarHostState.showSnackbar("Error al eliminar")
-                                    }
-                                }
+                            product?.productId?.let { productId ->
+                                viewModel.deleteProduct(productId)
                             }
                             showDeleteDialog = false
                         }

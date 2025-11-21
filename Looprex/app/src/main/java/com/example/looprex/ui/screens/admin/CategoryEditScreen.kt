@@ -15,7 +15,6 @@ import androidx.navigation.NavHostController
 import com.example.looprex.ui.components.common.MainButton
 import com.example.looprex.ui.components.profile.EditableField
 import com.example.looprex.ui.viewmodel.admin.AdminViewModel
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,7 +24,6 @@ fun CategoryEditScreen(
     categoryId: String
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val isNew = categoryId == "new"
@@ -40,6 +38,19 @@ fun CategoryEditScreen(
     fun validate(): Boolean {
         nameError = if (name.isBlank()) "El nombre es obligatorio" else null
         return nameError == null
+    }
+
+    LaunchedEffect(uiState.successMessage) {
+        uiState.successMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            navController.popBackStack()
+        }
+    }
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let {
+            snackbarHostState.showSnackbar(it)
+        }
     }
 
     Scaffold(
@@ -102,21 +113,10 @@ fun CategoryEditScreen(
                 text = if (isNew) "Crear Categoría" else "Guardar Cambios",
                 onClick = {
                     if (validate()) {
-                        scope.launch {
-                            val result = if (isNew) {
-                                viewModel.addCategory(name.trim())
-                            } else {
-                                viewModel.updateCategory(category!!.categoryId!!, name.trim())
-                            }
-
-                            if (result.isSuccess) {
-                                snackbarHostState.showSnackbar(
-                                    if (isNew) "Categoría creada" else "Categoría actualizada"
-                                )
-                                navController.popBackStack()
-                            } else {
-                                snackbarHostState.showSnackbar("Error: ${result.exceptionOrNull()?.message}")
-                            }
+                        if (isNew) {
+                            viewModel.addCategory(name.trim())
+                        } else {
+                            viewModel.updateCategory(category!!.categoryId!!, name.trim())
                         }
                     }
                 }
@@ -131,23 +131,10 @@ fun CategoryEditScreen(
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            scope.launch {
-                                category?.let {
-                                    val result = viewModel.deleteCategory(it.categoryId!!)
-
-                                    showDeleteDialog = false
-
-                                    if (result.isSuccess) {
-                                        snackbarHostState.showSnackbar("Categoría eliminada")
-                                        navController.popBackStack()
-                                    } else {
-                                        snackbarHostState.showSnackbar(
-                                            message = result.exceptionOrNull()?.message ?: "Error al eliminar",
-                                            duration = SnackbarDuration.Long
-                                        )
-                                    }
-                                }
+                            category?.categoryId?.let { categoryId ->
+                                viewModel.deleteCategory(categoryId)
                             }
+                            showDeleteDialog = false
                         }
                     ) {
                         Text("Eliminar", color = MaterialTheme.colorScheme.error)

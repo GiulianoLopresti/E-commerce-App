@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.example.looprex.ui.components.state.LoadingState
-import com.example.looprex.ui.screens.admin.*
 import com.example.looprex.ui.screens.admin.tabs.CategoriesTab
 import com.example.looprex.ui.screens.admin.tabs.LocationsTab
 import com.example.looprex.ui.screens.admin.tabs.ProductsTab
@@ -34,8 +33,8 @@ fun AdminScreen(
         }
     }
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let {
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.clearMessages()
         }

@@ -16,7 +16,6 @@ import com.example.looprex.ui.components.common.MainButton
 import com.example.looprex.ui.components.common.inputs.DropdownField
 import com.example.looprex.ui.components.profile.EditableField
 import com.example.looprex.ui.viewmodel.admin.AdminViewModel
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,7 +25,6 @@ fun ComunaEditScreen(
     comunaId: String
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val isNew = comunaId == "new"
@@ -45,6 +43,19 @@ fun ComunaEditScreen(
         nameError = if (name.isBlank()) "El nombre es obligatorio" else null
         regionError = if (selectedRegionId == null) "Selecciona una región" else null
         return listOf(nameError, regionError).all { it == null }
+    }
+
+    LaunchedEffect(uiState.successMessage) {
+        uiState.successMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            navController.popBackStack()
+        }
+    }
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let {
+            snackbarHostState.showSnackbar(it)
+        }
     }
 
     Scaffold(
@@ -117,21 +128,10 @@ fun ComunaEditScreen(
                 text = if (isNew) "Crear Comuna" else "Guardar Cambios",
                 onClick = {
                     if (validate()) {
-                        scope.launch {
-                            val result = if (isNew) {
-                                viewModel.addComuna(name.trim(), selectedRegionId!!)
-                            } else {
-                                viewModel.updateComuna(comuna!!.comunaId!!, name.trim(), selectedRegionId!!)
-                            }
-
-                            if (result.isSuccess) {
-                                snackbarHostState.showSnackbar(
-                                    if (isNew) "Comuna creada" else "Comuna actualizada"
-                                )
-                                navController.popBackStack()
-                            } else {
-                                snackbarHostState.showSnackbar("Error: ${result.exceptionOrNull()?.message}")
-                            }
+                        if (isNew) {
+                            viewModel.addComuna(name.trim(), selectedRegionId!!)
+                        } else {
+                            viewModel.updateComuna(comuna!!.comunaId!!, name.trim(), selectedRegionId!!)
                         }
                     }
                 }
@@ -146,16 +146,8 @@ fun ComunaEditScreen(
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            scope.launch {
-                                comuna?.let {
-                                    val result = viewModel.deleteComuna(it.comunaId!!)
-                                    if (result.isSuccess) {
-                                        snackbarHostState.showSnackbar("Comuna eliminada")
-                                        navController.popBackStack()
-                                    } else {
-                                        snackbarHostState.showSnackbar("Error al eliminar")
-                                    }
-                                }
+                            comuna?.comunaId?.let { comunaId ->
+                                viewModel.deleteComuna(comunaId)
                             }
                             showDeleteDialog = false
                         }

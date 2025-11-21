@@ -1,4 +1,4 @@
-package com.example.looprex.data.remote.dto
+package com.example.looprex.data.remote.api
 
 import com.google.gson.annotations.SerializedName
 
