@@ -10,7 +10,6 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.example.looprex.data.local.database.AppDatabase
 import com.example.looprex.storage.SessionManager
 import com.example.looprex.data.repository.*
 import com.example.looprex.ui.screens.*
@@ -50,7 +49,6 @@ fun AppNavGraph(
     loggedUserId: Long?
 ) {
     val context = LocalContext.current.applicationContext
-    val db = AppDatabase.getInstance(context)
 
     // ========== REPOSITORIOS ==========
     // MS3 - Products
