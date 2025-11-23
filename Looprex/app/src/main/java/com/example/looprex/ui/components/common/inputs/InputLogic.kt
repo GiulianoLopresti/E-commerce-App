@@ -16,6 +16,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.platform.testTag
 
 @Composable
 fun EmailField(
@@ -33,6 +34,7 @@ fun EmailField(
         isError = isError,
         errorText = errorText,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+        testTag = "email_field"
     )
 }
 
@@ -56,6 +58,7 @@ fun PasswordField(
         errorText = errorText,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+        testTag = "password_field",
         trailingIcon = {
             IconButton(
                 onClick = { showPassword = !showPassword }

@@ -1,5 +1,8 @@
 package com.example.looprex.ui.screens.buys
 
+import android.graphics.BitmapFactory
+import android.util.Base64
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,18 +18,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.looprex.R
-import com.example.looprex.data.local.model.product.ProductEntity
 import com.example.looprex.data.remote.dto.ProductDto
 import com.example.looprex.ui.components.common.AddButton
 import com.example.looprex.ui.viewmodel.cart.CartViewModel
 import com.example.looprex.utils.PriceFormatter
-import kotlinx.coroutines.launch
 
 @Composable
 fun ProductScreen(
@@ -36,7 +39,6 @@ fun ProductScreen(
     onGetProduct: (Long) -> ProductDto?
 ) {
     val product = remember(productId) { onGetProduct(productId) }
-    val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
     if (product == null) {
@@ -55,12 +57,7 @@ fun ProductScreen(
         onBack = { navController.popBackStack() },
         onAddToCart = { quantity ->
             cartViewModel.addProduct(product, quantity)
-            scope.launch {
-                snackbarHostState.showSnackbar(
-                    message = "Producto añadido al carrito",
-                    duration = SnackbarDuration.Short
-                )
-            }
+            navController.navigate("cart")
         },
         onGoToCart = { navController.navigate("cart") },
         snackbarHostState = snackbarHostState
@@ -77,7 +74,24 @@ private fun ProductContent(
     onGoToCart: () -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
+    val context = LocalContext.current
     var selectedQuantity by remember { mutableIntStateOf(1) }
+
+    // Decodificar Base64 a Bitmap
+    val bitmap = remember(product.productPhoto) {
+        product.productPhoto?.let { base64String ->
+            if (base64String.startsWith("data:image")) {
+                try {
+                    val base64Data = base64String.substringAfter("base64,")
+                    val decodedBytes = Base64.decode(base64Data, Base64.DEFAULT)
+                    BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+                } catch (e: Exception) {
+                    Log.e("ProductScreen", "Error decoding Base64", e)
+                    null
+                }
+            } else null
+        }
+    }
 
     Scaffold(
         snackbarHost = {
@@ -142,25 +156,38 @@ private fun ProductContent(
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Imagen del producto
+            // Imagen del producto con soporte Base64
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1f)
+                    .height(300.dp)
                     .padding(24.dp)
                     .border(2.dp, MaterialTheme.colorScheme.primary)
                     .clip(RoundedCornerShape(24.dp))
                     .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.hardware),
-                    contentDescription = product.name,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(32.dp),
-                    contentScale = ContentScale.Fit
-                )
+                if (bitmap != null) {
+                    // Mostrar imagen decodificada de Base64
+                    Image(
+                        bitmap = bitmap.asImageBitmap(),
+                        contentDescription = product.name,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                } else {
+                    // Imagen genérica si no hay foto
+                    Image(
+                        painter = painterResource(id = R.drawable.hardware),
+                        contentDescription = product.name,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(32.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -186,11 +213,14 @@ private fun ProductContent(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Estado de stock
+                // Estado de stock dinámico según disponibilidad
                 Text(
-                    text = "En stock",
+                    text = if (product.stock > 0) "En stock" else "Sin stock",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.secondary
+                    color = if (product.stock > 0)
+                        MaterialTheme.colorScheme.secondary
+                    else
+                        MaterialTheme.colorScheme.error
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -205,26 +235,44 @@ private fun ProductContent(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // Selector de cantidad
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AddButton(
-                        modifier = Modifier.weight(1f),
-                        text = "Añadir al carro",
-                        onClick = { onAddToCart(selectedQuantity) }
-                    )
+                // Solo mostrar selector de cantidad y botón si hay stock
+                if (product.stock > 0) {
+                    // Selector de cantidad
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AddButton(
+                            modifier = Modifier.weight(1f),
+                            text = "Añadir al carro",
+                            onClick = { onAddToCart(selectedQuantity) }
+                        )
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(16.dp))
 
-                    // Dropdown de cantidad
-                    QuantitySelector(
-                        selectedQuantity = selectedQuantity,
-                        onQuantityChanged = { selectedQuantity = it },
-                        maxQuantity = minOf(product.stock, 10)
-                    )
+                        QuantitySelector(
+                            selectedQuantity = selectedQuantity,
+                            onQuantityChanged = { selectedQuantity = it },
+                            maxQuantity = product.stock
+                        )
+                    }
+                } else {
+                    // Botón deshabilitado cuando no hay stock
+                    Button(
+                        onClick = { },
+                        enabled = false,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    ) {
+                        Text(
+                            text = "Producto sin stock",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -248,7 +296,7 @@ private fun ProductContent(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // Características (puedes expandir esto)
+                // Características
                 Text(
                     text = "Características",
                     style = MaterialTheme.typography.headlineSmall,

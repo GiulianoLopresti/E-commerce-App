@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.looprex.ui.theme.LooprexTheme
+import androidx.compose.ui.platform.testTag
 
 
 @Composable
@@ -35,14 +36,19 @@ fun AppOutlinedTextField(
     errorText: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
-    trailingIcon: @Composable (() -> Unit)? = null // Permite pasar cualquier ícono desde fuera
+    trailingIcon: @Composable (() -> Unit)? = null,
+    testTag: String? = null
 ) {
     Column(modifier = modifier) {
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
             label = { Text(label) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (testTag != null) Modifier.testTag(testTag) else Modifier
+                ),
             shape = MaterialTheme.shapes.medium,
             singleLine = true,
             isError = isError,
@@ -59,7 +65,6 @@ fun AppOutlinedTextField(
             trailingIcon = trailingIcon
         )
 
-        // Muestra el texto de error si existe
         if (isError && errorText != null) {
             Text(
                 text = errorText,
