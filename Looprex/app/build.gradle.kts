@@ -99,6 +99,7 @@ dependencies {
     testImplementation(libs.junit) //libreria junit
     testImplementation("io.mockk:mockk:1.13.12") //Mock para kotlin
     testImplementation("org.robolectric:robolectric:4.13") //simular pruebas en Android test locales
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     //test implementacion UI
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

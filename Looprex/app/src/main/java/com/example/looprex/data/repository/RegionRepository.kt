@@ -1,11 +1,12 @@
 package com.example.looprex.data.repository
 
 import com.example.looprex.data.remote.RemoteModule
+import com.example.looprex.data.remote.api.GeographyApi
 import com.example.looprex.data.remote.dto.RegionDto
 
-class RegionRepository {
-
-    private val api = RemoteModule.geographyApi
+class RegionRepository(
+    private val api: GeographyApi = RemoteModule.geographyApi
+) {
 
     suspend fun getAllRegions(): Result<List<RegionDto>> = try {
         val response = api.getAllRegions()

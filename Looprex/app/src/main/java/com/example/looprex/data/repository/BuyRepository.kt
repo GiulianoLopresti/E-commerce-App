@@ -1,13 +1,14 @@
 package com.example.looprex.data.repository
 
 import com.example.looprex.data.remote.RemoteModule
+import com.example.looprex.data.remote.api.ShoppingApi
 import com.example.looprex.data.remote.dto.BuyDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class BuyRepository {
-
-    private val api = RemoteModule.shoppingApi
+class BuyRepository(
+    private val api: ShoppingApi = RemoteModule.shoppingApi
+) {
 
     suspend fun insertBuy(buy: BuyDto): Result<Long> = withContext(Dispatchers.IO) {
         try {

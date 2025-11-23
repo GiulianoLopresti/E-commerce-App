@@ -1,11 +1,12 @@
 package com.example.looprex.data.repository
 
 import com.example.looprex.data.remote.RemoteModule
+import com.example.looprex.data.remote.api.ProductsApi
 import com.example.looprex.data.remote.dto.StatusDto
 
-class StatusRepository {
-
-    private val api = RemoteModule.productsApi
+class StatusRepository(
+    private val api: ProductsApi = RemoteModule.productsApi
+) {
 
     suspend fun getAllStatuses(): Result<List<StatusDto>> = try {
         val response = api.getAllStatuses()
