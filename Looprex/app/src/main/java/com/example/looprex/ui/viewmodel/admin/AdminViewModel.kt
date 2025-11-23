@@ -17,7 +17,7 @@ data class AdminUiState(
     val statuses: List<StatusDto> = emptyList(),
     val regions: List<RegionDto> = emptyList(),
     val comunas: List<ComunaDto> = emptyList(),
-    val currentTab: Int = 0,  // ← AGREGAR ESTE CAMPO
+    val currentTab: Int = 0,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null
@@ -46,6 +46,7 @@ class AdminViewModel(
         _uiState.update { it.copy(currentTab = tab) }
     }
 
+    // Método público: Limpia mensajes y recarga datos
     fun loadAllData() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -81,6 +82,29 @@ class AdminViewModel(
             }
         }
     }
+    private suspend fun reloadDataOnly() {
+        val usersResult = userRepository.getAllUsers()
+        val productsResult = productRepository.getAllProducts()
+        val categoriesResult = categoryRepository.getAllCategories()
+        val buysResult = buyRepository.getAllBuys()
+        val statusesResult = statusRepository.getAllStatuses()
+        val regionsResult = regionRepository.getAllRegions()
+        val comunasResult = comunaRepository.getAllComunas()
+
+        _uiState.update { currentState ->
+            currentState.copy(
+                users = usersResult.getOrElse { emptyList() },
+                products = productsResult.getOrElse { emptyList() },
+                categories = categoriesResult.getOrElse { emptyList() },
+                buys = buysResult.getOrElse { emptyList() },
+                statuses = statusesResult.getOrElse { emptyList() },
+                regions = regionsResult.getOrElse { emptyList() },
+                comunas = comunasResult.getOrElse { emptyList() },
+                isLoading = false
+                // NO se especifican successMessage ni errorMessage, se preservan
+            )
+        }
+    }
 
     // ==================== PRODUCTS ====================
 
@@ -114,7 +138,7 @@ class AdminViewModel(
                             successMessage = "Producto creado exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
@@ -166,7 +190,7 @@ class AdminViewModel(
                             successMessage = "Producto actualizado exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
@@ -200,7 +224,7 @@ class AdminViewModel(
                             successMessage = "Producto eliminado exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
@@ -236,7 +260,7 @@ class AdminViewModel(
                             successMessage = "Categoría creada exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
@@ -270,7 +294,7 @@ class AdminViewModel(
                             successMessage = "Categoría actualizada exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
@@ -304,7 +328,7 @@ class AdminViewModel(
                             successMessage = "Categoría eliminada exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
@@ -355,6 +379,8 @@ class AdminViewModel(
 
     fun updateOrderStatus(buyId: Long, newStatusId: Long) {
         viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
             try {
                 val buyResult = buyRepository.getBuyById(buyId)
                 val buy = buyResult.getOrNull()
@@ -378,18 +404,34 @@ class AdminViewModel(
 
                     if (result.isSuccess) {
                         _uiState.update {
-                            it.copy(successMessage = "Estado actualizado exitosamente")
+                            it.copy(
+                                isLoading = false,
+                                successMessage = "Estado actualizado exitosamente"
+                            )
                         }
-                        loadAllData()
+                        reloadDataOnly()
                     } else {
                         _uiState.update {
-                            it.copy(errorMessage = "Error al actualizar estado")
+                            it.copy(
+                                isLoading = false,
+                                errorMessage = "Error al actualizar estado"
+                            )
                         }
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = "Compra no encontrada"
+                        )
                     }
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(errorMessage = "Error: ${e.message}")
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = "Error: ${e.message}"
+                    )
                 }
             }
         }
@@ -411,7 +453,7 @@ class AdminViewModel(
                             successMessage = "Región creada exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
@@ -445,7 +487,7 @@ class AdminViewModel(
                             successMessage = "Región actualizada exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
@@ -479,7 +521,7 @@ class AdminViewModel(
                             successMessage = "Región eliminada exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
@@ -515,7 +557,7 @@ class AdminViewModel(
                             successMessage = "Comuna creada exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
@@ -549,7 +591,7 @@ class AdminViewModel(
                             successMessage = "Comuna actualizada exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
@@ -583,7 +625,7 @@ class AdminViewModel(
                             successMessage = "Comuna eliminada exitosamente"
                         )
                     }
-                    loadAllData()
+                    reloadDataOnly()
                 } else {
                     _uiState.update {
                         it.copy(
