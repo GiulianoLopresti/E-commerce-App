@@ -60,15 +60,6 @@ fun AdminScreen(
                         )
                     }
                 },
-                actions = {
-                    IconButton(onClick = { viewModel.loadAllData() }) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Actualizar",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
                 )
